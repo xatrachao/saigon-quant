@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN Paper Trader v4.1 Final — Q1 Skip-1M Monthly Momentum Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #e5e7eb;
+      --muted: #94a3b8; --green: #22c55e; --red: #ef4444; --blue: #3b82f6; --yellow: #eab308;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.35rem; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: #f8fafc; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .scorecard { background: linear-gradient(135deg, #172554 0%, #111827 75%); border: 1px solid #3b82f6; }
+    .score-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .score-badge {
+      display: inline-block; padding: 6px 12px; border-radius: 999px; font-weight: 700;
+      font-size: 0.9rem; background: #172554; border: 1px solid #3b82f6; color: #bfdbfe;
+    }
+    .progress-wrap { background: #1f2937; border-radius: 999px; height: 10px; margin: 12px 0; overflow: hidden; }
+    .progress-bar { height: 100%; background: #3b82f6; width: 1.7%; transition: width 0.4s; }
+    .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .gate-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+    }
+    .gate-name { font-size: 0.85rem; font-weight: 600; }
+    .gate-sub { font-size: 0.75rem; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .kpi-val { font-size: 1.15rem; font-weight: 700; }
+    .pos { color: var(--green); } .neg { color: var(--red); } .muted { color: var(--muted); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .pill-excel { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+    .pill-pass { background: #052e16; color: #86efac; border: 1px solid #22c55e; }
+    .pill-warn { background: #422006; color: #fde047; border: 1px solid #eab308; }
+    .pill-fail { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+    .pill-info { background: #172554; color: #93c5fd; border: 1px solid #3b82f6; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .empty { text-align: center; color: var(--muted); padding: 16px; }
+    .chart-box { position: relative; height: 300px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 16px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>VN Paper Trader v4.1 Final (Q1 Skip-1M Momentum)</h1>
+        <div class="meta">Cập nhật: 2026-12-21 · Xoay vòng gần nhất: Chưa xoay vòng · Tiền mặt: 100,000,000 VND · Cổ phiếu: 0 VND</div>
+      </div>
+      <div class="meta">
+        <span class="pill pill-warn">VNINDEX &lt; SMA200 (DOWNTREND)</span>
+        <span class="pill pill-warn">Market Breadth: 1/25 mã &gt; SMA50 (4.0%)</span>
+        
+        <span class="pill pill-info">Params: v1</span>
+      </div>
+    </header>
+    <section class="card scorecard">
+      <div class="score-header">
+        <div>
+          <h2 style="margin-bottom:4px;">Bảng Chấm Điểm Sẵn Sàng Tiền Thật (60 Phiên)</h2>
+          <div class="muted" style="font-size:0.86rem;">Cần thêm 59 phiên giao dịch để chấm điểm chính thức. Tạm thời đạt 0/6 chỉ số, 0 lệnh đóng.</div>
+        </div>
+        <span class="score-badge">ĐANG THU THẬP DỮ LIỆU (1/60 phiên)</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar"></div></div>
+      <div class="gates-grid">
+        <div class="gate-item gate-fail">
+            <div>
+                <div class="gate-name">Mẫu kiểm định (Lệnh đóng / Xoay vòng)</div>
+                <div class="gate-sub">0 lệnh đóng · 1 kỳ tháng · Chuẩn: &gt;= 2 lệnh đóng hoặc &gt;= 3 kỳ xoay vòng</div>
+            </div>
+            <span class="pill pill-fail">FAIL</span>
+        </div>
+        
+        <div class="gate-item gate-pass">
+            <div>
+                <div class="gate-name">Drawdown kiểm soát</div>
+                <div class="gate-sub">Bot -0.00% / VNI -0.00% · Chuẩn: &lt; 15%</div>
+            </div>
+            <span class="pill pill-pass">PASS</span>
+        </div>
+        
+        <div class="gate-item gate-pass">
+            <div>
+                <div class="gate-name">Cảnh báo sụt giảm sâu (DD &gt;= 20%)</div>
+                <div class="gate-sub">0 lần · Chuẩn: 0 lần</div>
+            </div>
+            <span class="pill pill-pass">PASS</span>
+        </div>
+        
+        <div class="gate-item gate-pass">
+            <div>
+                <div class="gate-name">Lỗi toàn vẹn (T+2.5 / Sector / Cổ tức)</div>
+                <div class="gate-sub">0 lỗi · Chuẩn: 0 lỗi</div>
+            </div>
+            <span class="pill pill-pass">PASS</span>
+        </div>
+        </div>
+      <div class="table-wrap" style="margin-top:14px;">
+        <table>
+          <thead><tr><th>Chỉ số (Rf=5%/năm)</th><th class="num">Giá trị</th><th>Ngưỡng chuẩn</th><th>Đánh giá</th></tr></thead>
+          <tbody>
+        <tr>
+            <td>Alpha vs VNINDEX</td>
+            <td class="num">+0.00%</td>
+            <td class="muted">Đạt &gt;= +1.5% | XS &gt; +3.5%</td>
+            <td><span class="pill pill-warn">CHƯA ĐẠT</span></td>
+        </tr>
+        
+        <tr>
+            <td>Sharpe Ratio</td>
+            <td class="num">0.00</td>
+            <td class="muted">Đạt &gt;= 1.2 | XS &gt; 1.8</td>
+            <td><span class="pill pill-fail">RỚT</span></td>
+        </tr>
+        
+        <tr>
+            <td>Sortino Ratio</td>
+            <td class="num">0.00</td>
+            <td class="muted">Đạt &gt;= 1.6 | XS &gt; 2.5</td>
+            <td><span class="pill pill-fail">RỚT</span></td>
+        </tr>
+        
+        <tr>
+            <td>Profit Factor</td>
+            <td class="num">N/A (0/2 lệnh)</td>
+            <td class="muted">Đạt &gt;= 1.4 | XS &gt; 1.8</td>
+            <td><span class="pill pill-warn">N/A</span></td>
+        </tr>
+        
+        <tr>
+            <td>Payoff &amp; Win Rate</td>
+            <td class="num">N/A (0/2 lệnh)</td>
+            <td class="muted">Đạt &gt;= 1.6 &amp; &gt;= 40%</td>
+            <td><span class="pill pill-warn">N/A</span></td>
+        </tr>
+        
+        <tr>
+            <td>Độ lệch vs Backtest</td>
+            <td class="num">N/A</td>
+            <td class="muted">Hụt &lt;= 25% so với BT</td>
+            <td><span class="pill pill-warn">CHƯA ĐẠT</span></td>
+        </tr>
+        </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Tổng NAV</div><div class="kpi-val">100,000,000</div></div>
+      <div class="kpi"><div class="kpi-label">Lãi / Lỗ (%)</div><div class="kpi-val pos">+0.00%</div></div>
+      <div class="kpi"><div class="kpi-label">Alpha vs VNINDEX</div><div class="kpi-val pos">+0.00%</div></div>
+      <div class="kpi"><div class="kpi-label">Sharpe Ratio</div><div class="kpi-val">0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Sortino Ratio</div><div class="kpi-val">0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Calmar Ratio</div><div class="kpi-val">0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Profit Factor</div><div class="kpi-val">0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Win Rate (%)</div><div class="kpi-val">0.0%</div></div>
+      <div class="kpi"><div class="kpi-label">Max Drawdown</div><div class="kpi-val neg">-0.00%</div></div>
+      <div class="kpi"><div class="kpi-label">Phí + Thuế + Trượt giá</div><div class="kpi-val">0</div></div>
+    </section>
+    <section class="card"><h2>Tăng trưởng NAV Bot vs VNINDEX (%)</h2><div class="chart-box"><canvas id="navChart"></canvas></div></section>
+    <section class="card"><h2>Vị Thế Đang Mở (0)</h2><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngành</th><th class="num">KL</th><th class="num">Giá vốn</th><th class="num">Giá hiện tại</th><th class="num">P/L</th><th class="num">Mom Score</th><th class="num">Cat Stop</th><th>Ngày khớp</th></tr></thead><tbody><tr><td colspan="9" class="empty">Không có vị thế đang mở.</td></tr></tbody></table></div></section>
+    <section class="card"><h2>Lệnh Chờ Khớp Sáng Mai (0)</h2><div class="table-wrap"><table><thead><tr><th>Ngày tạo</th><th>Chiều</th><th>Mã</th><th class="num">KL</th><th class="num">Giá ước tính</th><th class="num">Mom Score</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody><tr><td colspan="8" class="empty">Không có lệnh chờ khớp sáng mai.</td></tr></tbody></table></div></section>
+    <section class="card"><h2>Lịch Sử Giao Dịch (50 lệnh gần nhất)</h2><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Chiều</th><th>Mã</th><th class="num">KL</th><th class="num">Giá khớp</th><th class="num">Chi phí</th><th class="num">P/L thực nhận</th><th>Lý do</th></tr></thead><tbody><tr><td colspan="8" class="empty">Chưa có giao dịch khớp lệnh.</td></tr></tbody></table></div></section>
+    <section class="card"><h2>Kho Kinh Nghiệm AI (0/15)</h2><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngành</th><th class="num">Trọng số</th><th>Bài học</th></tr></thead><tbody><tr><td colspan="4" class="empty">Chưa có bài học AI nào được ghi nhận.</td></tr></tbody></table></div></section>
+    <section class="card"><h2>Nhật Ký Sự Kiện Hệ Thống</h2><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại sự kiện</th><th>Mã</th><th>Nội dung</th></tr></thead><tbody><tr><td colspan="4" class="empty">Chưa có sự kiện hệ thống.</td></tr></tbody></table></div></section>
+    <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX +0.00%</footer>
+  </div>
+  <script>
+    const labels = ["2026-12-21"];
+    const botData = [0.0];
+    const vniData = [0.0];
+    const ctx = document.getElementById('navChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Bot NAV (%)', data: botData, borderColor: '#22c55e', backgroundColor: 'rgba(34, 197, 94, 0.12)', borderWidth: 2, tension: 0.2, fill: true, pointRadius: labels.length > 30 ? 0 : 3 },
+          { label: 'VNINDEX (%)', data: vniData, borderColor: '#3b82f6', borderWidth: 2, borderDash: [5, 4], tension: 0.2, fill: false, pointRadius: labels.length > 30 ? 0 : 3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2937' } },
+          y: { ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#1f2937' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

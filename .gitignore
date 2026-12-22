@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/
+*.log
+*.db-wal
+*.db-shm
+data/market_cache.db
+data/*_cache.db
