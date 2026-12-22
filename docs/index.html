@@ -31,7 +31,7 @@
       font-size: 0.9rem; background: #172554; border: 1px solid #3b82f6; color: #bfdbfe;
     }
     .progress-wrap { background: #1f2937; border-radius: 999px; height: 10px; margin: 12px 0; overflow: hidden; }
-    .progress-bar { height: 100%; background: #3b82f6; width: 1.7%; transition: width 0.4s; }
+    .progress-bar { height: 100%; background: #3b82f6; width: 3.3%; transition: width 0.4s; }
     .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
     .gate-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -65,7 +65,7 @@
     <header>
       <div>
         <h1>VN Paper Trader v4.1 Final (Q1 Skip-1M Momentum)</h1>
-        <div class="meta">Cập nhật: 2026-12-21 · Xoay vòng gần nhất: Chưa xoay vòng · Tiền mặt: 100,000,000 VND · Cổ phiếu: 0 VND</div>
+        <div class="meta">Cập nhật: 2026-12-22 · Xoay vòng gần nhất: Chưa xoay vòng · Tiền mặt: 100,000,000 VND · Cổ phiếu: 0 VND</div>
       </div>
       <div class="meta">
         <span class="pill pill-warn">VNINDEX &lt; SMA200 (DOWNTREND)</span>
@@ -78,9 +78,9 @@
       <div class="score-header">
         <div>
           <h2 style="margin-bottom:4px;">Bảng Chấm Điểm Sẵn Sàng Tiền Thật (60 Phiên)</h2>
-          <div class="muted" style="font-size:0.86rem;">Cần thêm 59 phiên giao dịch để chấm điểm chính thức. Tạm thời đạt 0/6 chỉ số, 0 lệnh đóng.</div>
+          <div class="muted" style="font-size:0.86rem;">Cần thêm 58 phiên giao dịch để chấm điểm chính thức. Tạm thời đạt 1/6 chỉ số, 0 lệnh đóng.</div>
         </div>
-        <span class="score-badge">ĐANG THU THẬP DỮ LIỆU (1/60 phiên)</span>
+        <span class="score-badge">ĐANG THU THẬP DỮ LIỆU (2/60 phiên)</span>
       </div>
       <div class="progress-wrap"><div class="progress-bar"></div></div>
       <div class="gates-grid">
@@ -122,9 +122,9 @@
           <tbody>
         <tr>
             <td>Alpha vs VNINDEX</td>
-            <td class="num">+0.00%</td>
+            <td class="num">-0.06%</td>
             <td class="muted">Đạt &gt;= +1.5% | XS &gt; +3.5%</td>
-            <td><span class="pill pill-warn">CHƯA ĐẠT</span></td>
+            <td><span class="pill pill-fail">RỚT</span></td>
         </tr>
         
         <tr>
@@ -136,7 +136,7 @@
         
         <tr>
             <td>Sortino Ratio</td>
-            <td class="num">0.00</td>
+            <td class="num">-15.81</td>
             <td class="muted">Đạt &gt;= 1.6 | XS &gt; 2.5</td>
             <td><span class="pill pill-fail">RỚT</span></td>
         </tr>
@@ -157,9 +157,9 @@
         
         <tr>
             <td>Độ lệch vs Backtest</td>
-            <td class="num">N/A</td>
+            <td class="num">Thực +0.00% vs BT +0.00%</td>
             <td class="muted">Hụt &lt;= 25% so với BT</td>
-            <td><span class="pill pill-warn">CHƯA ĐẠT</span></td>
+            <td><span class="pill pill-excel">XUẤT SẮC</span></td>
         </tr>
         </tbody>
         </table>
@@ -168,9 +168,9 @@
     <section class="kpi-grid">
       <div class="kpi"><div class="kpi-label">Tổng NAV</div><div class="kpi-val">100,000,000</div></div>
       <div class="kpi"><div class="kpi-label">Lãi / Lỗ (%)</div><div class="kpi-val pos">+0.00%</div></div>
-      <div class="kpi"><div class="kpi-label">Alpha vs VNINDEX</div><div class="kpi-val pos">+0.00%</div></div>
+      <div class="kpi"><div class="kpi-label">Alpha vs VNINDEX</div><div class="kpi-val neg">-0.06%</div></div>
       <div class="kpi"><div class="kpi-label">Sharpe Ratio</div><div class="kpi-val">0.00</div></div>
-      <div class="kpi"><div class="kpi-label">Sortino Ratio</div><div class="kpi-val">0.00</div></div>
+      <div class="kpi"><div class="kpi-label">Sortino Ratio</div><div class="kpi-val">-15.81</div></div>
       <div class="kpi"><div class="kpi-label">Calmar Ratio</div><div class="kpi-val">0.00</div></div>
       <div class="kpi"><div class="kpi-label">Profit Factor</div><div class="kpi-val">0.00</div></div>
       <div class="kpi"><div class="kpi-label">Win Rate (%)</div><div class="kpi-val">0.0%</div></div>
@@ -463,12 +463,12 @@
                 <td>Không thể tải BCTC FPT: Failed fundamentals:FPT after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/FPT/statistics-financial</td>
             </tr>
             </tbody></table></div></section>
-    <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX +0.00%</footer>
+    <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX +0.06%</footer>
   </div>
   <script>
-    const labels = ["2026-12-21"];
-    const botData = [0.0];
-    const vniData = [0.0];
+    const labels = ["2026-12-21", "2026-12-22"];
+    const botData = [0.0, 0.0];
+    const vniData = [0.0, 0.06];
     const ctx = document.getElementById('navChart').getContext('2d');
     new Chart(ctx, {
       type: 'line',
