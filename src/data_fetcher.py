@@ -238,6 +238,7 @@ class MarketDataFetcher:
         self.max_retries = max_retries
         self.retry_base_delay = retry_base_delay
         self.sources = [s.upper() for s in sources] if sources else list(config.PUBLIC_OHLCV_SOURCES)
+        self.fundamental_sources = list(config.FUNDAMENTAL_SOURCES)
         self.vnstock_v6_sources = list(config.VNSTOCK_V6_SOURCES)
         self.vnstock_legacy_sources = list(config.VNSTOCK_LEGACY_SOURCES)
         self.session = requests.Session()
@@ -727,7 +728,68 @@ class MarketDataFetcher:
             logger.info("Reloaded adjusted history for %s (%d bars via %s)", ticker, len(clean_df), src)
         return clean_df
 
-    # --- Fundamentals via VCI IQ Insight (true quarterly history back to 2018) ---
+    # --- Fundamentals Primary: Simplize (global cloud-friendly, quarterly ratios for Bank/Invest/Non-Bank) ---
+    def fetch_fundamentals_simplize(self, ticker: str, size: int = 32) -> list[dict[str, Any]]:
+        headers = {
+            "Origin": "https://simplize.vn",
+            "Referer": "https://simplize.vn/",
+        }
+        url = f"https://api.simplize.vn/api/company/fi/ratio/{ticker}?period=Q&size={size}"
+        resp = self.session.get(url, headers=headers, timeout=self.timeout)
+        resp.raise_for_status()
+        payload = resp.json()
+        items = (payload.get("data") or {}).get("items") or []
+        if not items:
+            raise ValueError(f"Empty Simplize fundamental ratio response for {ticker}")
+
+        records: list[dict[str, Any]] = []
+        for item in items:
+            pname = str(item.get("periodDateName", "")).strip()  # e.g. "Q3/2026"
+            if not pname.startswith("Q") or "/" not in pname:
+                continue
+            try:
+                q_part, y_part = pname.split("/", 1)
+                qt_i = int(q_part[1:])
+                yr_i = int(y_part)
+            except (ValueError, IndexError):
+                continue
+            if qt_i not in (1, 2, 3, 4):
+                continue
+
+            rep_date = _quarter_end_date(yr_i, qt_i)
+            avail_date = rep_date + timedelta(days=config.PIT_REPORTING_LAG_DAYS)
+
+            roe_pct = _safe_float(item.get("op17"))
+            roa_pct = _safe_float(item.get("op18"))
+            de_pct = _safe_float(item.get("op34"))
+            pe = _safe_float(item.get("op1"))
+            pb = _safe_float(item.get("op2"))
+            roe_dec = (roe_pct / 100.0) if roe_pct is not None else None
+            roa_dec = (roa_pct / 100.0) if roa_pct is not None else None
+            de_dec = (de_pct / 100.0) if de_pct is not None else None
+            # Accounting identity fallback when op1 is temporarily null on a profitable quarter: P/E = P/B / ROE
+            if pe is None and pb is not None and pb > 0.0 and roe_dec is not None and roe_dec > 0.0:
+                pe = round(pb / roe_dec, 4)
+
+            records.append(
+                {
+                    "report_date": rep_date.isoformat(),
+                    "available_date": avail_date.isoformat(),
+                    "period_type": "QUARTER",
+                    "roe": roe_dec,
+                    "pe": pe,
+                    "pb": pb,
+                    "roa": roa_dec,
+                    "debt_to_equity": de_dec,
+                    "cfo_ttm": None,
+                    "raw": {"year": yr_i, "quarter": qt_i, "source": "simplize"},
+                }
+            )
+        if not records:
+            raise ValueError(f"No valid quarterly snapshots parsed from Simplize for {ticker}")
+        return records
+
+    # --- Fundamentals Fallback: VCI IQ Insight (true quarterly history back to 2018) ---
     def fetch_fundamentals_vci(self, ticker: str) -> list[dict[str, Any]]:
         headers = {
             "Origin": "https://iq.vietcap.com.vn",
@@ -797,6 +859,49 @@ class MarketDataFetcher:
             )
         return records
 
+    def fetch_fundamentals(
+        self, ticker: str, db: Database | None = None
+    ) -> tuple[list[dict[str, Any]], str]:
+        """Fetch quarterly fundamentals with multi-source failover (Simplize -> VCI)."""
+        dispatch: dict[str, Any] = {
+            "SIMPLIZE": lambda: self._retry_call(
+                lambda: self.fetch_fundamentals_simplize(ticker), f"simplize_fund:{ticker}"
+            ),
+            "VCI": lambda: self._retry_call(
+                lambda: self.fetch_fundamentals_vci(ticker), f"vci_fund:{ticker}"
+            ),
+        }
+        errors: list[str] = []
+        failed_sources: list[str] = []
+        today = config.now_vn().date().isoformat()
+
+        for src in self.fundamental_sources:
+            key = src.upper()
+            fn = dispatch.get(key)
+            if fn is None:
+                continue
+            try:
+                recs = fn()
+                if not recs:
+                    raise ValueError(f"Empty fundamentals from {key.lower()}")
+                if failed_sources:
+                    msg = f"Failover nguồn BCTC {ticker}: {', '.join(failed_sources)} -> {key.lower()}"
+                    logger.warning(msg)
+                    if db is not None:
+                        db.log_event(
+                            "FUNDAMENTAL_SOURCE_FAILOVER",
+                            msg,
+                            trade_date=today,
+                            severity="WARNING",
+                            ticker=ticker,
+                        )
+                return recs, key.lower()
+            except Exception as exc:
+                errors.append(f"{key.lower()}: {exc}")
+                failed_sources.append(key.lower())
+
+        raise RuntimeError(f"All fundamental providers failed for {ticker}: {' | '.join(errors)}")
+
     def sync_fundamentals(
         self, db: Database, tickers: list[str] | None = None
     ) -> dict[str, int]:
@@ -807,13 +912,15 @@ class MarketDataFetcher:
 
         for idx, ticker in enumerate(target):
             try:
-                recs = self._retry_call(
-                    lambda t=ticker: self.fetch_fundamentals_vci(t),
-                    f"fundamentals:{ticker}",
-                )
+                recs, src = self.fetch_fundamentals(ticker, db=db)
                 saved = db.upsert_fundamentals(ticker, recs)
                 counts[ticker] = saved
-                logger.info("Synced fundamentals for %s: %d quarterly snapshots", ticker, saved)
+                logger.info(
+                    "Synced fundamentals for %s: %d quarterly snapshots via %s",
+                    ticker,
+                    saved,
+                    src,
+                )
             except Exception as exc:
                 counts[ticker] = 0
                 logger.warning("Failed syncing fundamentals for %s: %s", ticker, exc)

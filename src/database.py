@@ -50,6 +50,7 @@ class Database:
         self.init_schema()
         self._migrate_schema()
         self._migrate_legacy_cache_tables()
+        self._hydrate_fundamentals_seed_if_empty()
         self._seed_defaults()
 
     def close(self) -> None:
@@ -288,6 +289,27 @@ class Database:
 
         if migrated_any:
             self.conn.execute("VACUUM")
+
+    def _hydrate_fundamentals_seed_if_empty(self) -> None:
+        """Hydrate market_cache.db from compact fundamentals_seed.json only on production cache miss."""
+        if self.db_path.resolve() != config.DB_PATH.resolve():
+            return
+        if not config.FUNDAMENTALS_SEED_PATH.exists():
+            return
+        row = self.cache_conn.execute("SELECT COUNT(*) AS cnt FROM fundamental_cache").fetchone()
+        if row and int(row["cnt"]) > 0:
+            return
+        try:
+            payload = json.loads(config.FUNDAMENTALS_SEED_PATH.read_text(encoding="utf-8"))
+            records_by_ticker = payload.get("fundamentals") or {}
+            for ticker, recs in records_by_ticker.items():
+                if recs:
+                    self.upsert_fundamentals(ticker, recs)
+            seed_date = str(payload.get("generated_at", ""))[:10]
+            if seed_date:
+                self.set_cache_meta("last_fundamentals_sync_date", seed_date)
+        except Exception:
+            pass
 
     def _migrate_schema(self) -> None:
         """Apply safe additive SQLite migrations for existing v3.1 databases."""

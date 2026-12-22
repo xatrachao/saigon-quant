@@ -17,6 +17,7 @@ DATA_DIR = BASE_DIR / "data"
 DOCS_DIR = BASE_DIR / "docs"
 DB_PATH = DATA_DIR / "portfolio.db"
 CACHE_DB_PATH = DATA_DIR / "market_cache.db"
+FUNDAMENTALS_SEED_PATH = DATA_DIR / "fundamentals_seed.json"
 STRATEGY_PARAMS_PATH = DATA_DIR / "strategy_params.json"
 DASHBOARD_HTML_PATH = DOCS_DIR / "index.html"
 SKILL_PATH = BASE_DIR / ".agents" / "skills" / "vn-quant-guard" / "SKILL.md"
@@ -116,10 +117,11 @@ REGIME_CONFIG: dict[str, dict[str, Any]] = {
     },
 }
 
-# Provider failover chains (compatible with vnstock v6, legacy v3/v4, and public APIs)
+# Provider failover chains (DNSE & Simplize work reliably from both VN and GitHub Actions US IPs)
 VNSTOCK_V6_SOURCES: list[str] = ["dnse", "tcbs", "fhsc", "ssi"]
 VNSTOCK_LEGACY_SOURCES: list[str] = ["VCI", "TCBS"]
-PUBLIC_OHLCV_SOURCES: list[str] = ["VCI", "DNSE", "SSI"]
+PUBLIC_OHLCV_SOURCES: list[str] = ["DNSE", "VCI", "SSI"]
+FUNDAMENTAL_SOURCES: list[str] = ["SIMPLIZE", "VCI"]
 
 # Minimum Quality Filter thresholds (PIT 45d — no P/E <= 20 ceiling)
 MIN_AVG_TRADING_VALUE_20D: float = 30_000_000_000.0  # 30B VND

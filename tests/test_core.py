@@ -1168,3 +1168,54 @@ def test_split_db_migration_bctc_30d_refresh_and_self_improve_telegram(tmp_path:
         }
     )
     assert "KEEP CHAMPION" in opt_msg and "Champion OOS" in opt_msg and "Challenger OOS" in opt_msg
+
+
+def test_fundamentals_simplize_parsing_and_multi_source_failover(tmp_path: Path) -> None:
+    db = Database(tmp_path / "fund_fo.db")
+
+    # 1) Simplize parser maps op17/op18/op34/op1/op2 and derives P/E = P/B / ROE when op1 is null
+    mock_resp = MagicMock()
+    mock_resp.raise_for_status.return_value = None
+    mock_resp.json.return_value = {
+        "status": 200,
+        "data": {
+            "items": [
+                {
+                    "periodDateName": "Q3/2026",
+                    "op1": None,
+                    "op2": 1.60,
+                    "op17": 20.0,
+                    "op18": 2.0,
+                    "op34": 800.0,
+                },
+                {
+                    "periodDateName": "Q2/2026",
+                    "op1": 9.5,
+                    "op2": 1.50,
+                    "op17": 18.0,
+                    "op18": 1.8,
+                    "op34": 820.0,
+                },
+            ]
+        },
+    }
+    fetcher = MarketDataFetcher(request_delay=0.0, max_retries=1, retry_base_delay=0.0)
+    fetcher.session.get = MagicMock(return_value=mock_resp)
+    recs = fetcher.fetch_fundamentals_simplize("ACB", size=4)
+    assert len(recs) == 2
+    assert recs[0]["report_date"] == "2026-09-30"
+    assert recs[0]["available_date"] == "2026-11-14"
+    assert recs[0]["roe"] == pytest.approx(0.20)
+    assert recs[0]["roa"] == pytest.approx(0.02)
+    assert recs[0]["debt_to_equity"] == pytest.approx(8.0)
+    assert recs[0]["pe"] == pytest.approx(8.0)  # 1.60 / 0.20 fallback!
+    assert recs[1]["pe"] == pytest.approx(9.5)
+
+    # 2) Multi-source failover: Simplize fails -> falls over cleanly to VCI and logs event
+    fetcher2 = MarketDataFetcher(request_delay=0.0, max_retries=1, retry_base_delay=0.0)
+    fetcher2.fetch_fundamentals_simplize = MagicMock(side_effect=RuntimeError("503 Simplize down"))
+    fetcher2.fetch_fundamentals_vci = MagicMock(return_value=recs)
+    out_recs, src = fetcher2.fetch_fundamentals("ACB", db=db)
+    assert src == "vci" and len(out_recs) == 2
+    assert any(e["event_type"] == "FUNDAMENTAL_SOURCE_FAILOVER" for e in db.get_system_events(limit=5))
+    db.close()
