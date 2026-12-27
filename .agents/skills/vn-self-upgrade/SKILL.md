@@ -13,6 +13,7 @@ Quy trình vận hành chuẩn cho **Antigravity Tầng 3** trên dự án `c:\F
 2. **Tuân thủ tuyệt đối 2 lớp kiểm toán:**
    - 6 bất biến sàn HOSE trong `.agents/skills/vn-quant-guard/SKILL.md`.
    - 13 luật chống rò rỉ dữ liệu & chi phí trong skill `quant-backtest-guard`.
+   - Khi chẩn đoán lỗi nguồn dữ liệu/DB, sửa workflow GitHub Actions, hoặc chuẩn bị chuyển sang tiền thật sau 60 phiên, tra cứu thêm `.agents/skills/vn-data-ops/SKILL.md`, `.agents/skills/vn-gh-actions-guard/SKILL.md`, và `.agents/skills/vn-live-reconcile/SKILL.md`.
 3. **Chống lặp thí nghiệm:** Luôn đọc `research/experiment_ledger.md` TRƯỚC khi đề xuất giả thuyết mới; tuyệt đối không lặp lại các hướng đã `REJECTED` trừ khi dữ liệu hoặc cấu trúc thị trường đổi căn bản.
 4. **Giới hạn độ phức tạp:** Không thêm quá **1** tham số động mới; không nới hoặc xóa `PARAM_BOUNDS`, `T+1 Open`, `T+2.5`, phí/thuế/trượt giá, lô `100` hay AI Fail-Safe.
 
