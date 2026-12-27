@@ -6,8 +6,10 @@ import json
 import logging
 import re
 import time
+import xml.etree.ElementTree as ET
 from typing import Any, Literal
 
+import requests
 from pydantic import BaseModel, Field
 
 import config
@@ -87,6 +89,34 @@ def _format_lessons_block(lessons: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def fetch_vn_stock_news_rss(
+    ticker: str,
+    max_items: int = 6,
+    timeout: int = 10,
+) -> list[str]:
+    """Fetch recent Vietnamese stock news headlines via free Google News RSS (zero API key)."""
+    url = f"https://news.google.com/rss/search?q={ticker}+chung+khoan+HOSE&hl=vi&gl=VN&ceid=VN:vi"
+    try:
+        resp = requests.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0"},
+            timeout=timeout,
+        )
+        resp.raise_for_status()
+        root = ET.fromstring(resp.content)
+        headlines: list[str] = []
+        for item in root.findall(".//item")[:max_items]:
+            title = (item.findtext("title") or "").strip()
+            pub_date = (item.findtext("pubDate") or "").strip()
+            if not title:
+                continue
+            headlines.append(f"[{pub_date}] {title}" if pub_date else title)
+        return headlines
+    except Exception as exc:
+        logger.debug("Google News RSS fetch failed for %s: %s", ticker, exc)
+        return []
+
+
 class GeminiAIBrake:
     """Safety Brake using google-genai with Google Search Grounding and strict Fail-Safe."""
 
@@ -110,47 +140,124 @@ class GeminiAIBrake:
             self._client = genai.Client(api_key=self.api_key)
         return self._client
 
+    def _candidate_models(self) -> list[str]:
+        """Return deduplicated ordered model list: configured primary then fallbacks."""
+        candidates: list[str] = []
+        for name in [self.model, *config.GEMINI_FALLBACK_MODELS]:
+            cleaned = (name or "").strip()
+            if cleaned and cleaned not in candidates:
+                candidates.append(cleaned)
+        return candidates
+
+    def _build_rss_news_block(self, news_tickers: list[str]) -> str:
+        """Build a Vietnamese news context block from Google News RSS for Free-Tier fallback."""
+        if not news_tickers:
+            return ""
+        per_ticker = 6 if len(news_tickers) == 1 else 4
+        sections: list[str] = []
+        for t in news_tickers:
+            items = fetch_vn_stock_news_rss(t, max_items=per_ticker)
+            if items:
+                joined = "\n".join(f"  - {line}" for line in items)
+                sections.append(f"{t}:\n{joined}")
+            else:
+                sections.append(f"{t}: Không tìm thấy tiêu đề tin tức bất thường mới trên Google News RSS.")
+        return "\n\nTin tức mới nhất từ Google News RSS:\n" + "\n".join(sections)
+
     def _call_gemini(
         self,
         prompt: str,
         system_instruction: str,
         use_search: bool = True,
+        news_tickers: list[str] | None = None,
     ) -> str:
         from google.genai import types
 
         client = self._get_client()
-        kwargs: dict[str, Any] = {
-            "system_instruction": system_instruction,
-            "temperature": 0.0,
-        }
-        if use_search:
-            kwargs["tools"] = [types.Tool(google_search=types.GoogleSearch())]
-
-        cfg = types.GenerateContentConfig(**kwargs)
+        models = self._candidate_models()
+        not_found_models: set[str] = set()
         last_exc: Exception | None = None
-        for attempt in range(3):
-            try:
-                resp = client.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                    config=cfg,
-                )
-                text = getattr(resp, "text", None)
-                if not text:
-                    raise RuntimeError("Empty text response from Gemini")
-                if self.request_delay > 0:
-                    time.sleep(self.request_delay)
-                return str(text)
-            except Exception as exc:
-                last_exc = exc
-                msg = str(exc).lower()
-                is_rate_limit = "429" in msg or "quota" in msg or "resource_exhausted" in msg
-                if attempt < 2 and is_rate_limit:
-                    time.sleep(3.0 * (attempt + 1))
-                    continue
-                if attempt < 2:
-                    time.sleep(1.5)
-                    continue
+
+        # 1. If use_search=True, try Google Search Grounding first; on 429 fall back to RSS immediately.
+        fallback_to_rss = False
+        if use_search:
+            search_cfg = types.GenerateContentConfig(
+                system_instruction=system_instruction,
+                temperature=0.0,
+                tools=[types.Tool(google_search=types.GoogleSearch())],
+            )
+            for model_name in models:
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=search_cfg,
+                    )
+                    text = getattr(resp, "text", None)
+                    if not text:
+                        raise RuntimeError("Empty text response from Gemini")
+                    if self.request_delay > 0:
+                        time.sleep(self.request_delay)
+                    return str(text)
+                except Exception as exc:
+                    last_exc = exc
+                    msg = str(exc).lower()
+                    if "404" in msg or "not_found" in msg:
+                        not_found_models.add(model_name)
+                        logger.info("Gemini model %s not found for search grounding, trying next.", model_name)
+                        continue
+                    if "429" in msg or "quota" in msg or "resource_exhausted" in msg:
+                        logger.info(
+                            "Google Search Grounding quota exhausted (429) on %s; falling back to Google News RSS.",
+                            model_name,
+                        )
+                        fallback_to_rss = True
+                        break
+                    logger.debug("Gemini search grounding call failed on %s: %s", model_name, exc)
+                    fallback_to_rss = True
+                    break
+
+        # 2. Standard generate_content without search tool (direct for use_search=False, or RSS fallback).
+        effective_prompt = prompt
+        if use_search and fallback_to_rss:
+            effective_prompt = prompt + self._build_rss_news_block(news_tickers or [])
+
+        plain_cfg = types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=0.0,
+        )
+        for model_name in [m for m in models if m not in not_found_models]:
+            for attempt in range(2):
+                try:
+                    resp = client.models.generate_content(
+                        model=model_name,
+                        contents=effective_prompt,
+                        config=plain_cfg,
+                    )
+                    text = getattr(resp, "text", None)
+                    if not text:
+                        raise RuntimeError("Empty text response from Gemini")
+                    if self.request_delay > 0:
+                        time.sleep(self.request_delay)
+                    return str(text)
+                except Exception as exc:
+                    last_exc = exc
+                    msg = str(exc).lower()
+                    if "404" in msg or "not_found" in msg:
+                        logger.info("Gemini model %s not found (404), trying fallback model.", model_name)
+                        break
+                    is_transient = (
+                        "429" in msg
+                        or "quota" in msg
+                        or "resource_exhausted" in msg
+                        or "503" in msg
+                        or "unavailable" in msg
+                    )
+                    if attempt == 0 and is_transient:
+                        time.sleep(1.5)
+                        continue
+                    break
+
         raise RuntimeError(f"Gemini API call failed: {last_exc}")
 
     def evaluate_buy_candidate(
@@ -195,7 +302,12 @@ class GeminiAIBrake:
         )
 
         try:
-            text = self._call_gemini(user_prompt, sys_prompt, use_search=True)
+            text = self._call_gemini(
+                user_prompt,
+                sys_prompt,
+                use_search=True,
+                news_tickers=[ticker],
+            )
             parsed = extract_json_from_text(text)
             if isinstance(parsed, list) and parsed:
                 parsed = parsed[0]
@@ -270,7 +382,12 @@ class GeminiAIBrake:
         )
 
         try:
-            text = self._call_gemini(user_prompt, sys_prompt, use_search=True)
+            text = self._call_gemini(
+                user_prompt,
+                sys_prompt,
+                use_search=True,
+                news_tickers=tickers,
+            )
             parsed = extract_json_from_text(text)
             if isinstance(parsed, list):
                 parsed = {"assessments": parsed}

@@ -35,7 +35,7 @@ Hệ thống Paper Trading chứng khoán Việt Nam tự động 100%: **Độn
 ## Hướng dẫn thiết lập 3 bước lên GitHub
 
 1. **Đẩy mã nguồn lên GitHub:** Tạo repository mới và push toàn bộ thư mục `vn-paper-trader` lên nhánh `main`.
-2. **Cài GitHub Secrets:** Vào `Settings -> Secrets and variables -> Actions -> New repository secret` và thêm: `GEMINI_API_KEY`, `GEMINI_MODEL` (tùy chọn, mặc định `gemini-2.5-flash`), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+2. **Cài GitHub Secrets:** Vào `Settings -> Secrets and variables -> Actions -> New repository secret` và thêm: `GEMINI_API_KEY`, `GEMINI_MODEL` (tùy chọn, mặc định `gemini-3.1-flash-lite`), `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 3. **Bật GitHub Pages & Actions:** Vào `Settings -> Pages`, chọn `Deploy from a branch -> main / docs` để xem Dashboard Dark Mode. Vào tab `Actions` để kích hoạt thủ công hoặc chờ lịch tự động (`15:45` T2–T6, `20:00` Chủ nhật, `09:00` ngày 1 hàng tháng).
 
 ## Lệnh chạy cục bộ

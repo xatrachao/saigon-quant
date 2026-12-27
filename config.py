@@ -186,8 +186,11 @@ def get_gemini_api_key() -> str:
     return os.getenv("GEMINI_API_KEY", "").strip()
 
 
+GEMINI_FALLBACK_MODELS: list[str] = ["gemini-3.1-flash-lite", "gemini-4-hydrogen"]
+
+
 def get_gemini_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+    return os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip() or "gemini-3.1-flash-lite"
 
 
 def get_telegram_bot_token() -> str:

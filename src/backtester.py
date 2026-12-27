@@ -168,11 +168,12 @@ def compute_curve_metrics(
 
     downside = np.minimum(excess, 0.0)
     down_dev = float(np.sqrt(np.mean(downside ** 2)))
-    sortino = (
-        float(np.mean(excess) / down_dev * math.sqrt(config.TRADING_DAYS_PER_YEAR))
-        if down_dev > 1e-12
-        else (3.0 if float(np.mean(excess)) > 0 else 0.0)
-    )
+    if std <= 1e-12:
+        sortino = 0.0
+    elif down_dev > 1e-12:
+        sortino = float(np.mean(excess) / down_dev * math.sqrt(config.TRADING_DAYS_PER_YEAR))
+    else:
+        sortino = 3.0 if float(np.mean(excess)) > 0 else 0.0
 
     ann_ret = (
         (nav_arr[-1] / nav_arr[0]) ** (config.TRADING_DAYS_PER_YEAR / max(1, len(nav_arr) - 1)) - 1.0

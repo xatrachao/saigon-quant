@@ -26,7 +26,7 @@ import pytest
 import config
 import main as cli_main
 from src.ai_brake import GeminiAIBrake, TickerRiskAssessment, extract_json_from_text
-from src.backtester import BacktestResult, run_backtest
+from src.backtester import BacktestResult, compute_curve_metrics, run_backtest
 from src.corporate_actions import detect_and_adjust_corporate_actions
 from src.data_fetcher import (
     MarketDataFetcher,
@@ -1219,3 +1219,61 @@ def test_fundamentals_simplize_parsing_and_multi_source_failover(tmp_path: Path)
     assert src == "vci" and len(out_recs) == 2
     assert any(e["event_type"] == "FUNDAMENTAL_SOURCE_FAILOVER" for e in db.get_system_events(limit=5))
     db.close()
+
+
+def test_flat_cash_sortino_and_sharpe_are_zero() -> None:
+    metrics = compute_curve_metrics(
+        [100_000_000.0] * 5,
+        [1600.0, 1590.0, 1580.0, 1570.0, 1575.0],
+        [],
+    )
+    assert metrics["sharpe_ratio"] == 0.0
+    assert metrics["sortino_ratio"] == 0.0
+
+
+def test_ai_brake_model_404_and_search_429_rss_fallback_preserves_fail_safe() -> None:
+    calls: list[dict[str, Any]] = []
+
+    def _fake_generate(model: str, contents: str, config: Any) -> Any:
+        has_tools = bool(getattr(config, "tools", None))
+        calls.append({"model": model, "has_tools": has_tools, "contents": contents})
+        if model == "gemini-2.5-flash":
+            raise RuntimeError("404 NOT_FOUND: model no longer available")
+        if model == "gemini-3.1-flash-lite" and has_tools:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED: quota exceeded for search grounding")
+        resp = MagicMock()
+        resp.text = (
+            '{"ticker":"FPT","status":"SAFE","risk_score":2,'
+            '"red_flags_detected":[],"summary_vi":"Không có tin xấu nghiêm trọng."}'
+        )
+        return resp
+
+    fake_client = MagicMock()
+    fake_client.models.generate_content.side_effect = _fake_generate
+
+    brake = GeminiAIBrake(api_key="fake-key", model="gemini-2.5-flash", request_delay=0.0)
+    brake._client = fake_client
+
+    sample_rss = [
+        "[Fri, 25 Dec 2026] FPT tăng trưởng doanh thu phần mềm nước ngoài",
+        "[Thu, 24 Dec 2026] Khối ngoại mua ròng cổ phiếu FPT trên HOSE",
+    ]
+    with patch("src.ai_brake.fetch_vn_stock_news_rss", return_value=sample_rss) as mock_rss:
+        res = brake.evaluate_buy_candidate("FPT", "Tech", {"price": 47_050}, dry_run=False)
+
+    assert res.status == "SAFE" and res.risk_score == 2
+    mock_rss.assert_called_once_with("FPT", max_items=6)
+    assert calls[0]["model"] == "gemini-2.5-flash" and calls[0]["has_tools"] is True
+    assert calls[1]["model"] == "gemini-3.1-flash-lite" and calls[1]["has_tools"] is True
+    assert calls[2]["model"] == "gemini-3.1-flash-lite" and calls[2]["has_tools"] is False
+    assert "Tin tức mới nhất từ Google News RSS:" in calls[2]["contents"]
+    assert sample_rss[0] in calls[2]["contents"]
+
+    # Fail-safe still blocks BUY with RED_FLAG (risk_score=10) if plain fallback ALSO fails
+    fake_client_err = MagicMock()
+    fake_client_err.models.generate_content.side_effect = RuntimeError("503 UNAVAILABLE")
+    brake_err = GeminiAIBrake(api_key="fake-key", model="gemini-3.1-flash-lite", request_delay=0.0)
+    brake_err._client = fake_client_err
+    with patch("src.ai_brake.fetch_vn_stock_news_rss", return_value=[]):
+        res_fail = brake_err.evaluate_buy_candidate("FPT", "Tech", {"price": 47_050}, dry_run=False)
+    assert res_fail.status == "RED_FLAG" and res_fail.risk_score == 10
