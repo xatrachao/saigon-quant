@@ -393,3 +393,269 @@ def select_rotation_buy_candidates(
         selected.append(cand)
 
     return selected, notes
+
+
+def _format_radar_fund_summary(sector: str, fundamentals: dict[str, Any] | None) -> str:
+    """Format concise PIT_45D fundamental metrics string for dashboard Radar table."""
+    if not fundamentals:
+        return "Thiếu BCTC"
+    parts: list[str] = []
+    roe = fundamentals.get("roe")
+    pe = fundamentals.get("pe")
+    if roe is not None and not pd.isna(roe):
+        parts.append(f"ROE {float(roe)*100:.1f}%")
+    if pe is not None and not pd.isna(pe):
+        parts.append(f"P/E {float(pe):.1f}")
+    if sector == "Banking":
+        roa = fundamentals.get("roa")
+        if roa is not None and not pd.isna(roa):
+            parts.append(f"ROA {float(roa)*100:.2f}%")
+    else:
+        de = fundamentals.get("debt_to_equity")
+        if de is not None and not pd.isna(de):
+            parts.append(f"D/E {float(de):.2f}")
+    return " · ".join(parts) if parts else "Thiếu chỉ số"
+
+
+def build_watchlist_radar(
+    price_data: dict[str, pd.DataFrame],
+    fundamentals_map: dict[str, dict[str, Any] | None],
+    params: dict[str, Any] | None = None,
+    held_tickers: set[str] | None = None,
+    as_of_date: str | None = None,
+    watchlist: list[str] | None = None,
+    use_fundamentals: bool = True,
+) -> dict[str, Any]:
+    """Build strictly causal read-only 25-stock Quant Radar snapshot (no side effects)."""
+    target = watchlist if watchlist is not None else config.WATCHLIST
+    held = held_tickers or set()
+    cfg = params if params is not None else config.DEFAULT_STRATEGY_PARAMS
+    skip_days = int(cfg.get("skip_days", config.DEFAULT_STRATEGY_PARAMS["skip_days"]))
+    lookback_days = int(cfg.get("lookback_days", config.DEFAULT_STRATEGY_PARAMS["lookback_days"]))
+    rank_buffer = int(cfg.get("rank_buffer", config.DEFAULT_STRATEGY_PARAMS["rank_buffer"]))
+
+    raw_rows: list[dict[str, Any]] = []
+    qualified_pool: list[dict[str, Any]] = []
+    pit_pass_count = 0
+    above_sma200_count = 0
+
+    for ticker in target:
+        sector = config.SECTOR_MAP.get(ticker, "Other")
+        df = price_data.get(ticker)
+        fund = fundamentals_map.get(ticker)
+        fund_summary = _format_radar_fund_summary(sector, fund)
+
+        if df is None or df.empty:
+            raw_rows.append(
+                {
+                    "ticker": ticker,
+                    "sector": sector,
+                    "rank": None,
+                    "close": None,
+                    "sma50": None,
+                    "sma200": None,
+                    "dist_sma200_pct": None,
+                    "value_20d": 0.0,
+                    "mom_score": None,
+                    "pit_ok": False,
+                    "trend_ok": False,
+                    "qualified": False,
+                    "is_held": ticker in held,
+                    "fund_summary": fund_summary,
+                    "status_label": "ĐANG GIỮ (CHỜ XOAY)" if ticker in held else "THIẾU DỮ LIỆU",
+                    "status_cls": "pill-warn" if ticker in held else "pill-fail",
+                    "reason": "Thiếu dữ liệu giá",
+                }
+            )
+            continue
+
+        if as_of_date:
+            df_cut = df[df["date"] <= as_of_date]
+        else:
+            df_cut = df
+        if df_cut.empty:
+            raw_rows.append(
+                {
+                    "ticker": ticker,
+                    "sector": sector,
+                    "rank": None,
+                    "close": None,
+                    "sma50": None,
+                    "sma200": None,
+                    "dist_sma200_pct": None,
+                    "value_20d": 0.0,
+                    "mom_score": None,
+                    "pit_ok": False,
+                    "trend_ok": False,
+                    "qualified": False,
+                    "is_held": ticker in held,
+                    "fund_summary": fund_summary,
+                    "status_label": "ĐANG GIỮ (CHỜ XOAY)" if ticker in held else "THIẾU DỮ LIỆU",
+                    "status_cls": "pill-warn" if ticker in held else "pill-fail",
+                    "reason": f"Không có dữ liệu <= {as_of_date}",
+                }
+            )
+            continue
+
+        ind = compute_indicators(df_cut, skip_days=skip_days, lookback_days=lookback_days)
+        row = ind.iloc[-1]
+        close = float(row["close"]) if pd.notna(row.get("close")) else None
+        sma50 = float(row["sma50"]) if pd.notna(row.get("sma50")) else None
+        sma200 = float(row["sma200"]) if pd.notna(row.get("sma200")) else None
+        avg_val = float(row["value_20d"]) if pd.notna(row.get("value_20d")) else 0.0
+        mom = float(row["mom_score"]) if pd.notna(row.get("mom_score")) else None
+        dist_sma200 = (
+            ((close / sma200) - 1.0) * 100.0
+            if (close is not None and sma200 is not None and sma200 > 0)
+            else None
+        )
+        if dist_sma200 is not None and dist_sma200 > 0.0:
+            above_sma200_count += 1
+
+        if use_fundamentals:
+            pit_ok, pit_reasons = check_quality_filter(ticker, sector, avg_val, fund)
+        else:
+            pit_ok = avg_val >= config.MIN_AVG_TRADING_VALUE_20D
+            pit_reasons = [] if pit_ok else [f"GTGD 20p ({avg_val/1e9:.1f} tỷ) < 30 tỷ"]
+        if pit_ok:
+            pit_pass_count += 1
+
+        trend_ok, trend_reason = check_trend_and_momentum(row)
+        qualified = bool(pit_ok and trend_ok and mom is not None)
+
+        entry = {
+            "ticker": ticker,
+            "sector": sector,
+            "rank": None,
+            "close": close,
+            "sma50": sma50,
+            "sma200": sma200,
+            "dist_sma200_pct": round(dist_sma200, 2) if dist_sma200 is not None else None,
+            "value_20d": avg_val,
+            "mom_score": round(mom, 6) if mom is not None else None,
+            "pit_ok": pit_ok,
+            "trend_ok": trend_ok,
+            "qualified": qualified,
+            "is_held": ticker in held,
+            "fund_summary": fund_summary,
+            "pit_reasons": pit_reasons,
+            "trend_reason": trend_reason,
+            "status_label": "",
+            "status_cls": "pill-info",
+            "reason": "",
+        }
+        raw_rows.append(entry)
+        if qualified:
+            qualified_pool.append(entry)
+
+    # Assign 1-indexed ranks to qualified tickers sorted by mom_score DESC
+    qualified_pool.sort(key=lambda x: float(x["mom_score"] or -999.0), reverse=True)
+    for idx, entry in enumerate(qualified_pool, start=1):
+        entry["rank"] = idx
+
+    # Classify status label and concise reason for every row
+    for entry in raw_rows:
+        r = entry["rank"]
+        is_held = entry["is_held"]
+        if entry["qualified"] and r is not None:
+            if is_held:
+                if r <= rank_buffer:
+                    entry["status_label"] = f"ĐANG GIỮ (#{r})"
+                    entry["status_cls"] = "pill-excel"
+                    entry["reason"] = f"Giữ trong Top {rank_buffer}"
+                else:
+                    entry["status_label"] = "ĐANG GIỮ (CHỜ XOAY)"
+                    entry["status_cls"] = "pill-warn"
+                    entry["reason"] = f"Rơi khỏi Top {rank_buffer} (#{r})"
+            elif r <= config.MAX_POSITIONS:
+                entry["status_label"] = f"ĐẠT TOP {config.MAX_POSITIONS}"
+                entry["status_cls"] = "pill-excel"
+                entry["reason"] = "Đủ chuẩn mua kỳ xoay vòng"
+            elif r <= rank_buffer:
+                entry["status_label"] = f"TOP {rank_buffer} BUFFER"
+                entry["status_cls"] = "pill-pass"
+                entry["reason"] = "Dự bị sát Top 4"
+            else:
+                entry["status_label"] = "ĐẠT CHUẨN"
+                entry["status_cls"] = "pill-info"
+                entry["reason"] = f"Xếp hạng #{r}"
+        else:
+            if not entry["pit_ok"]:
+                label = "LOẠI BCTC"
+                reason = "; ".join(entry.get("pit_reasons") or ["Không đạt BCTC"])
+                cls = "pill-fail"
+            elif (
+                entry["close"] is not None
+                and entry["sma200"] is not None
+                and entry["close"] <= entry["sma200"]
+            ):
+                label = "GÃY SMA200"
+                reason = entry.get("trend_reason") or "Dưới SMA200"
+                cls = "pill-warn"
+            else:
+                label = "MOM ÂM"
+                reason = entry.get("trend_reason") or "Skip-1M <= 0"
+                cls = "pill-warn"
+            if is_held:
+                entry["status_label"] = "ĐANG GIỮ (CHỜ XOAY)"
+                entry["status_cls"] = "pill-warn"
+            else:
+                entry["status_label"] = label
+                entry["status_cls"] = cls
+            entry["reason"] = reason
+
+    # Sort: qualified by rank ASC, then PIT-pass unqualified, then PIT-fail; within group by dist_sma200_pct DESC
+    def _sort_key(item: dict[str, Any]) -> tuple[int, float]:
+        if item["qualified"] and item["rank"] is not None:
+            return (0, float(item["rank"]))
+        dist = item["dist_sma200_pct"]
+        dist_key = -float(dist) if dist is not None else 1e9
+        if item["pit_ok"]:
+            return (1, dist_key)
+        return (2, dist_key)
+
+    sorted_rows = sorted(raw_rows, key=_sort_key)
+
+    # Top 3 leaders for concise Telegram radar summary
+    if qualified_pool:
+        top_leaders = [
+            {
+                "ticker": x["ticker"],
+                "rank": x["rank"],
+                "mom_score": x["mom_score"],
+                "dist_sma200_pct": x["dist_sma200_pct"],
+                "qualified": True,
+            }
+            for x in qualified_pool[:3]
+        ]
+    else:
+        near_pool = [
+            x for x in sorted_rows
+            if x["dist_sma200_pct"] is not None
+        ]
+        near_pool.sort(
+            key=lambda x: (0 if x["pit_ok"] else 1, -float(x["dist_sma200_pct"]))
+        )
+        top_leaders = [
+            {
+                "ticker": x["ticker"],
+                "rank": None,
+                "mom_score": x["mom_score"],
+                "dist_sma200_pct": x["dist_sma200_pct"],
+                "qualified": False,
+            }
+            for x in near_pool[:3]
+        ]
+
+    return {
+        "as_of_date": as_of_date or "",
+        "qualified_count": len(qualified_pool),
+        "pit_pass_count": pit_pass_count,
+        "above_sma200_count": above_sma200_count,
+        "total_count": len(target),
+        "rank_buffer": rank_buffer,
+        "skip_days": skip_days,
+        "lookback_days": lookback_days,
+        "rows": sorted_rows,
+        "top_leaders": top_leaders,
+    }

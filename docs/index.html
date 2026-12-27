@@ -43,6 +43,26 @@
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 1.15rem; font-weight: 700; }
+    .health-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .health-tile {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; border-radius: 8px; background: rgba(15, 23, 42, 0.75); border: 1px solid var(--border);
+    }
+    .health-title { font-size: 0.78rem; font-weight: 600; color: #f8fafc; }
+    .health-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .card-head h2 { margin: 0; }
+    .filter-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px;
+      padding: 5px 12px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn:hover { background: #334155; }
+    .filter-btn.active { background: #1d4ed8; border-color: #3b82f6; color: #ffffff; }
+    .filter-select {
+      background: #0f172a; color: #e5e7eb; border: 1px solid #334155; border-radius: 8px;
+      padding: 5px 10px; font-size: 0.78rem;
+    }
     .pos { color: var(--green); } .neg { color: var(--red); } .muted { color: var(--muted); }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
@@ -57,6 +77,7 @@
     th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
     .empty { text-align: center; color: var(--muted); padding: 16px; }
     .chart-box { position: relative; height: 300px; }
+    .chart-box-sm { position: relative; height: 210px; }
     footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 16px 0; }
   </style>
 </head>
@@ -70,6 +91,7 @@
       <div class="meta">
         <span class="pill pill-warn">VNINDEX &lt; SMA200 (DOWNTREND)</span>
         <span class="pill pill-warn">Market Breadth: 0/25 mã &gt; SMA50 (0.0%)</span>
+        <span class="pill pill-info">Xoay vòng tiếp: ~2027-01-01 (còn 7 ngày)</span>
         
         <span class="pill pill-info">Params: v1</span>
       </div>
@@ -177,298 +199,742 @@
       <div class="kpi"><div class="kpi-label">Max Drawdown</div><div class="kpi-val neg">-0.00%</div></div>
       <div class="kpi"><div class="kpi-label">Phí + Thuế + Trượt giá</div><div class="kpi-val">0</div></div>
     </section>
+    <section class="card">
+      <div class="health-grid">
+        <div class="health-tile">
+          <div><div class="health-title">Dữ liệu Giá (OHLCV)</div><div class="health-sub">Nguồn: VCI · Phiên 2026-12-25</div></div>
+          <span class="pill pill-pass">TƯƠI</span>
+        </div>
+        <div class="health-tile">
+          <div><div class="health-title">Dữ liệu BCTC (PIT 45d)</div><div class="health-sub">25/25 mã · Đồng bộ: 2026-12-22</div></div>
+          <span class="pill pill-pass">SẴN SÀNG</span>
+        </div>
+        <div class="health-tile">
+          <div><div class="health-title">Gemini AI Brake</div><div class="health-sub">gemini-3.1-flash-lite · RSS Grounding</div></div>
+          <span class="pill pill-info">Fail-Safe ON</span>
+        </div>
+        <div class="health-tile">
+          <div><div class="health-title">Sức khỏe Phiên 2026-12-25</div><div class="health-sub">Kiểm tra cảnh báo & lỗi dữ liệu</div></div>
+          <span class="pill pill-pass">0 cảnh báo</span>
+        </div>
+      </div>
+    </section>
     <section class="card"><h2>Tăng trưởng NAV Bot vs VNINDEX (%)</h2><div class="chart-box"><canvas id="navChart"></canvas></div></section>
+    <section class="card"><h2>Biểu đồ Sụt giảm từ Đỉnh — Drawdown (%)</h2><div class="chart-box-sm"><canvas id="ddChart"></canvas></div></section>
     <section class="card"><h2>Vị Thế Đang Mở (0)</h2><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngành</th><th class="num">KL</th><th class="num">Giá vốn</th><th class="num">Giá hiện tại</th><th class="num">P/L</th><th class="num">Mom Score</th><th class="num">Cat Stop</th><th>Ngày khớp</th></tr></thead><tbody><tr><td colspan="9" class="empty">Không có vị thế đang mở.</td></tr></tbody></table></div></section>
     <section class="card"><h2>Lệnh Chờ Khớp Sáng Mai (0)</h2><div class="table-wrap"><table><thead><tr><th>Ngày tạo</th><th>Chiều</th><th>Mã</th><th class="num">KL</th><th class="num">Giá ước tính</th><th class="num">Mom Score</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody><tr><td colspan="8" class="empty">Không có lệnh chờ khớp sáng mai.</td></tr></tbody></table></div></section>
+    <section class="card">
+      <div class="card-head">
+        <h2>Radar Động Lượng 25 Mã HOSE (PIT 45d · Skip-1M)</h2>
+        <div class="meta">
+          <span class="pill pill-excel">Đạt chuẩn: 0/25</span>
+          <span class="pill pill-pass">Đạt BCTC: 15/25</span>
+          <span class="pill pill-info">&gt; SMA200: 1/25</span>
+          <span class="pill pill-info">Rank Buffer: Top 8</span>
+        </div>
+      </div>
+      <div class="toolbar" id="radarToolbar">
+        <button type="button" class="filter-btn active" data-radar-filter="all">Tất cả (25)</button>
+        <button type="button" class="filter-btn" data-radar-filter="qualified">Đạt chuẩn (0)</button>
+        <button type="button" class="filter-btn" data-radar-filter="pit">Đạt BCTC (15)</button>
+        <button type="button" class="filter-btn" data-radar-filter="near">Cận SMA200 (&gt; -5%)</button>
+        <select id="radarSectorFilter" class="filter-select" aria-label="Lọc ngành">
+          <option value="ALL">Tất cả ngành</option>
+          <option value="Banking">Banking</option><option value="Chemicals">Chemicals</option><option value="Energy_Utilities">Energy_Utilities</option><option value="Industrial_Logistics">Industrial_Logistics</option><option value="Retail">Retail</option><option value="Securities">Securities</option><option value="Steel">Steel</option><option value="Tech">Tech</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="radarTable">
+          <thead><tr><th class="num">Rank</th><th>Mã</th><th>Ngành</th><th class="num">Giá</th><th class="num">% vs SMA200</th><th class="num">Skip-1M</th><th class="num">GTGD 20p</th><th>BCTC (PIT 45d)</th><th>Trạng thái / Lý do</th></tr></thead>
+          <tbody>
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Industrial_Logistics" data-mom="0.005312" data-dist="-6.66">
+                <td class="num muted">—</td>
+                <td><strong>GMD</strong></td>
+                <td class="muted">Industrial_Logistics</td>
+                <td class="num">47,300</td>
+                <td class="num neg">-6.7%</td>
+                <td class="num pos">+0.5%</td>
+                <td class="num muted">75B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 19.7% · P/E 11.4 · D/E 0.37</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (47,300) &lt;= SMA200 (50,676)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.040421" data-dist="-7.96">
+                <td class="num muted">—</td>
+                <td><strong>TCB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">19,450</td>
+                <td class="num neg">-8.0%</td>
+                <td class="num neg">-4.0%</td>
+                <td class="num muted">253B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 15.2% · P/E 7.5 · ROA 2.30%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,450) &lt;= SMA200 (21,133)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="0.01841" data-dist="-8.95">
+                <td class="num muted">—</td>
+                <td><strong>ACB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">19,250</td>
+                <td class="num neg">-8.9%</td>
+                <td class="num pos">+1.8%</td>
+                <td class="num muted">124B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 16.2% · P/E 7.1 · ROA 1.52%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,250) &lt;= SMA200 (21,142)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.065495" data-dist="-9.83">
+                <td class="num muted">—</td>
+                <td><strong>MWG</strong></td>
+                <td class="muted">Retail</td>
+                <td class="num">67,300</td>
+                <td class="num neg">-9.8%</td>
+                <td class="num neg">-6.5%</td>
+                <td class="num muted">171B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 29.7% · P/E 9.2 · D/E 1.05</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (67,300) &lt;= SMA200 (74,641)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Energy_Utilities" data-mom="-0.160059" data-dist="-10.2">
+                <td class="num muted">—</td>
+                <td><strong>GAS</strong></td>
+                <td class="muted">Energy_Utilities</td>
+                <td class="num">69,600</td>
+                <td class="num neg">-10.2%</td>
+                <td class="num neg">-16.0%</td>
+                <td class="num muted">49B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 21.3% · P/E 11.5 · D/E 0.41</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (69,600) &lt;= SMA200 (77,509)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.121707" data-dist="-10.32">
+                <td class="num muted">—</td>
+                <td><strong>CTG</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">28,750</td>
+                <td class="num neg">-10.3%</td>
+                <td class="num neg">-12.2%</td>
+                <td class="num muted">120B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 21.9% · P/E 5.3 · ROA 1.47%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (28,750) &lt;= SMA200 (32,057)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.043031" data-dist="-10.56">
+                <td class="num muted">—</td>
+                <td><strong>VPB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">19,000</td>
+                <td class="num neg">-10.6%</td>
+                <td class="num neg">-4.3%</td>
+                <td class="num muted">213B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 16.5% · P/E 6.1 · ROA 2.17%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,000) &lt;= SMA200 (21,244)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.052825" data-dist="-12.86">
+                <td class="num muted">—</td>
+                <td><strong>MBB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">17,350</td>
+                <td class="num neg">-12.9%</td>
+                <td class="num neg">-5.3%</td>
+                <td class="num muted">185B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 21.2% · P/E 5.1 · ROA 1.92%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,350) &lt;= SMA200 (19,910)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Steel" data-mom="-0.146308" data-dist="-13.33">
+                <td class="num muted">—</td>
+                <td><strong>HPG</strong></td>
+                <td class="muted">Steel</td>
+                <td class="num">19,350</td>
+                <td class="num neg">-13.3%</td>
+                <td class="num neg">-14.6%</td>
+                <td class="num muted">298B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 19.7% · P/E 6.1 · D/E 0.90</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,350) &lt;= SMA200 (22,325)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Securities" data-mom="-0.1122" data-dist="-13.71">
+                <td class="num muted">—</td>
+                <td><strong>SSI</strong></td>
+                <td class="muted">Securities</td>
+                <td class="num">17,900</td>
+                <td class="num neg">-13.7%</td>
+                <td class="num neg">-11.2%</td>
+                <td class="num muted">257B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 11.8% · P/E 11.6 · D/E 1.38</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,900) &lt;= SMA200 (20,743)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.244693" data-dist="-20.35">
+                <td class="num muted">—</td>
+                <td><strong>BID</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">24,100</td>
+                <td class="num neg">-20.4%</td>
+                <td class="num neg">-24.5%</td>
+                <td class="num muted">89B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 18.1% · P/E 6.3 · ROA 1.01%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (24,100) &lt;= SMA200 (30,258)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.193304" data-dist="-21.35">
+                <td class="num muted">—</td>
+                <td><strong>VCB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">45,300</td>
+                <td class="num neg">-21.4%</td>
+                <td class="num neg">-19.3%</td>
+                <td class="num muted">198B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 17.4% · P/E 9.4 · ROA 1.61%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (45,300) &lt;= SMA200 (57,598)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Chemicals" data-mom="-0.203081" data-dist="-22.01">
+                <td class="num muted">—</td>
+                <td><strong>DCM</strong></td>
+                <td class="muted">Chemicals</td>
+                <td class="num">27,300</td>
+                <td class="num neg">-22.0%</td>
+                <td class="num neg">-20.3%</td>
+                <td class="num muted">32B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 23.8% · P/E 5.4 · D/E 0.67</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (27,300) &lt;= SMA200 (35,005)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Tech" data-mom="-0.321404" data-dist="-22.12">
+                <td class="num muted">—</td>
+                <td><strong>FPT</strong></td>
+                <td class="muted">Tech</td>
+                <td class="num">47,050</td>
+                <td class="num neg">-22.1%</td>
+                <td class="num neg">-32.1%</td>
+                <td class="num muted">549B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 26.0% · P/E 8.6 · D/E 0.71</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (47,050) &lt;= SMA200 (60,416)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.789313" data-dist="-70.15">
+                <td class="num muted">—</td>
+                <td><strong>PNJ</strong></td>
+                <td class="muted">Retail</td>
+                <td class="num">13,300</td>
+                <td class="num neg">-70.2%</td>
+                <td class="num neg">-78.9%</td>
+                <td class="num muted">121B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 12.4% · P/E 4.3 · D/E 0.52</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (13,300) &lt;= SMA200 (44,552)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Retail" data-mom="0.213201" data-dist="7.3">
+                <td class="num muted">—</td>
+                <td><strong>FRT</strong></td>
+                <td class="muted">Retail</td>
+                <td class="num">146,800</td>
+                <td class="num pos">+7.3%</td>
+                <td class="num pos">+21.3%</td>
+                <td class="num muted">68B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 29.1% · P/E 20.0 · D/E 3.68</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Debt/Equity (3.68) &gt; 1.5</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Banking" data-mom="0.011429" data-dist="-1.92">
+                <td class="num muted">—</td>
+                <td><strong>STB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">68,500</td>
+                <td class="num neg">-1.9%</td>
+                <td class="num pos">+1.1%</td>
+                <td class="num muted">155B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 2.5% · P/E 83.4 · ROA 0.16%</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (2.5%) &lt; 10%; ROA (0.16%) &lt; 1.0%</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Securities" data-mom="-0.052364" data-dist="-6.77">
+                <td class="num muted">—</td>
+                <td><strong>HCM</strong></td>
+                <td class="muted">Securities</td>
+                <td class="num">21,900</td>
+                <td class="num neg">-6.8%</td>
+                <td class="num neg">-5.2%</td>
+                <td class="num muted">47B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 8.1% · P/E 21.6 · D/E 1.97</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (8.1%) &lt; 10%; Debt/Equity (1.97) &gt; 1.5</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Steel" data-mom="-0.191235" data-dist="-9.27">
+                <td class="num muted">—</td>
+                <td><strong>HSG</strong></td>
+                <td class="muted">Steel</td>
+                <td class="num">10,050</td>
+                <td class="num neg">-9.3%</td>
+                <td class="num neg">-19.1%</td>
+                <td class="num muted">35B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 5.4% · P/E 13.1 · D/E 0.90</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (5.4%) &lt; 10%</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Industrial_Logistics" data-mom="-0.157895" data-dist="-10.24">
+                <td class="num muted">—</td>
+                <td><strong>KBC</strong></td>
+                <td class="muted">Industrial_Logistics</td>
+                <td class="num">25,800</td>
+                <td class="num neg">-10.2%</td>
+                <td class="num neg">-15.8%</td>
+                <td class="num muted">28B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 6.9% · P/E 13.8 · D/E 1.75</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (27.8 tỷ) &lt; 30 tỷ; ROE (6.9%) &lt; 10%; Debt/Equity (1.75) &gt; 1.5</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Energy_Utilities" data-mom="-0.10076" data-dist="-10.87">
+                <td class="num muted">—</td>
+                <td><strong>REE</strong></td>
+                <td class="muted">Energy_Utilities</td>
+                <td class="num">43,850</td>
+                <td class="num neg">-10.9%</td>
+                <td class="num neg">-10.1%</td>
+                <td class="num muted">26B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 12.8% · P/E 10.1 · D/E 0.68</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (25.7 tỷ) &lt; 30 tỷ</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Retail" data-mom="-0.028729" data-dist="-11.06">
+                <td class="num muted">—</td>
+                <td><strong>DGW</strong></td>
+                <td class="muted">Retail</td>
+                <td class="num">36,200</td>
+                <td class="num neg">-11.1%</td>
+                <td class="num neg">-2.9%</td>
+                <td class="num muted">26B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 26.7% · P/E 8.5 · D/E 2.51</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (25.9 tỷ) &lt; 30 tỷ; Debt/Equity (2.51) &gt; 1.5</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Chemicals" data-mom="-0.220181" data-dist="-13.64">
+                <td class="num muted">—</td>
+                <td><strong>DGC</strong></td>
+                <td class="muted">Chemicals</td>
+                <td class="num">33,150</td>
+                <td class="num neg">-13.6%</td>
+                <td class="num neg">-22.0%</td>
+                <td class="num muted">25B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 12.5% · P/E 7.1 · D/E 0.23</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (24.5 tỷ) &lt; 30 tỷ</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Tech" data-mom="-0.297619" data-dist="-19.13">
+                <td class="num muted">—</td>
+                <td><strong>CTR</strong></td>
+                <td class="muted">Tech</td>
+                <td class="num">57,800</td>
+                <td class="num neg">-19.1%</td>
+                <td class="num neg">-29.8%</td>
+                <td class="num muted">18B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 30.5% · P/E 11.3 · D/E 3.32</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (18.4 tỷ) &lt; 30 tỷ; Debt/Equity (3.32) &gt; 1.5</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Securities" data-mom="-0.244444" data-dist="-26.56">
+                <td class="num muted">—</td>
+                <td><strong>VCI</strong></td>
+                <td class="muted">Securities</td>
+                <td class="num">16,450</td>
+                <td class="num neg">-26.6%</td>
+                <td class="num neg">-24.4%</td>
+                <td class="num muted">110B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 8.1% · P/E 13.2 · D/E 1.38</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (8.1%) &lt; 10%</div></td>
+            </tr>
+            <tr id="radarEmptyRow" style="display:none;"><td colspan="9" class="empty">Không có mã nào khớp bộ lọc hiện tại.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
     <section class="card"><h2>Lịch Sử Giao Dịch (50 lệnh gần nhất)</h2><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Chiều</th><th>Mã</th><th class="num">KL</th><th class="num">Giá khớp</th><th class="num">Chi phí</th><th class="num">P/L thực nhận</th><th>Lý do</th></tr></thead><tbody><tr><td colspan="8" class="empty">Chưa có giao dịch khớp lệnh.</td></tr></tbody></table></div></section>
     <section class="card"><h2>Kho Kinh Nghiệm AI (0/15)</h2><div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngành</th><th class="num">Trọng số</th><th>Bài học</th></tr></thead><tbody><tr><td colspan="4" class="empty">Chưa có bài học AI nào được ghi nhận.</td></tr></tbody></table></div></section>
-    <section class="card"><h2>Nhật Ký Sự Kiện Hệ Thống</h2><div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Loại sự kiện</th><th>Mã</th><th>Nội dung</th></tr></thead><tbody>
-            <tr>
+    <section class="card">
+      <div class="card-head">
+        <h2>Nhật Ký Sự Kiện Hệ Thống</h2>
+        <div class="toolbar" id="eventsToolbar" style="margin-bottom:0;">
+          <button type="button" class="filter-btn active" data-event-filter="important">Quan trọng &amp; Gần đây</button>
+          <button type="button" class="filter-btn" data-event-filter="today">Hôm nay (0)</button>
+          <button type="button" class="filter-btn" data-event-filter="warn">Cảnh báo / Lỗi (51)</button>
+          <button type="button" class="filter-btn" data-event-filter="all">Tất cả (51)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="eventsTable">
+          <thead><tr><th>Ngày</th><th>Loại sự kiện</th><th>Mã</th><th>Nội dung</th></tr></thead>
+          <tbody>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>VNINDEX</td>
                 <td>Failover nguồn dữ liệu VNINDEX: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>REE</td>
                 <td>Failover nguồn dữ liệu REE: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>GAS</td>
                 <td>Failover nguồn dữ liệu GAS: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>KBC</td>
                 <td>Failover nguồn dữ liệu KBC: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>GMD</td>
                 <td>Failover nguồn dữ liệu GMD: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>DCM</td>
                 <td>Failover nguồn dữ liệu DCM: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>DGC</td>
                 <td>Failover nguồn dữ liệu DGC: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>HSG</td>
                 <td>Failover nguồn dữ liệu HSG: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>HPG</td>
                 <td>Failover nguồn dữ liệu HPG: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>DGW</td>
                 <td>Failover nguồn dữ liệu DGW: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>FRT</td>
                 <td>Failover nguồn dữ liệu FRT: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>PNJ</td>
                 <td>Failover nguồn dữ liệu PNJ: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>MWG</td>
                 <td>Failover nguồn dữ liệu MWG: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>CTR</td>
                 <td>Failover nguồn dữ liệu CTR: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>FPT</td>
                 <td>Failover nguồn dữ liệu FPT: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>HCM</td>
                 <td>Failover nguồn dữ liệu HCM: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>VCI</td>
                 <td>Failover nguồn dữ liệu VCI: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>SSI</td>
                 <td>Failover nguồn dữ liệu SSI: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>VPB</td>
                 <td>Failover nguồn dữ liệu VPB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>STB</td>
                 <td>Failover nguồn dữ liệu STB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>TCB</td>
                 <td>Failover nguồn dữ liệu TCB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>ACB</td>
                 <td>Failover nguồn dữ liệu ACB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>MBB</td>
                 <td>Failover nguồn dữ liệu MBB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>CTG</td>
                 <td>Failover nguồn dữ liệu CTG: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>BID</td>
                 <td>Failover nguồn dữ liệu BID: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
                 <td>VCB</td>
                 <td>Failover nguồn dữ liệu VCB: vci -&gt; dnse</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>REE</td>
                 <td>Không thể tải BCTC REE: Failed fundamentals:REE after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/REE/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>GAS</td>
                 <td>Không thể tải BCTC GAS: Failed fundamentals:GAS after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/GAS/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>KBC</td>
                 <td>Không thể tải BCTC KBC: Failed fundamentals:KBC after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/KBC/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>GMD</td>
                 <td>Không thể tải BCTC GMD: Failed fundamentals:GMD after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/GMD/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>DCM</td>
                 <td>Không thể tải BCTC DCM: Failed fundamentals:DCM after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/DCM/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>DGC</td>
                 <td>Không thể tải BCTC DGC: Failed fundamentals:DGC after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/DGC/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>HSG</td>
                 <td>Không thể tải BCTC HSG: Failed fundamentals:HSG after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/HSG/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>HPG</td>
                 <td>Không thể tải BCTC HPG: Failed fundamentals:HPG after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/HPG/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>DGW</td>
                 <td>Không thể tải BCTC DGW: Failed fundamentals:DGW after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/DGW/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>FRT</td>
                 <td>Không thể tải BCTC FRT: Failed fundamentals:FRT after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/FRT/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>PNJ</td>
                 <td>Không thể tải BCTC PNJ: Failed fundamentals:PNJ after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/PNJ/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>MWG</td>
                 <td>Không thể tải BCTC MWG: Failed fundamentals:MWG after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/MWG/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>CTR</td>
                 <td>Không thể tải BCTC CTR: Failed fundamentals:CTR after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/CTR/statistics-financial</td>
             </tr>
             
-            <tr>
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
                 <td>FPT</td>
                 <td>Không thể tải BCTC FPT: Failed fundamentals:FPT after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/FPT/statistics-financial</td>
             </tr>
-            </tbody></table></div></section>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>HCM</td>
+                <td>Không thể tải BCTC HCM: Failed fundamentals:HCM after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/HCM/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>VCI</td>
+                <td>Không thể tải BCTC VCI: Failed fundamentals:VCI after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/VCI/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>SSI</td>
+                <td>Không thể tải BCTC SSI: Failed fundamentals:SSI after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/SSI/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>VPB</td>
+                <td>Không thể tải BCTC VPB: Failed fundamentals:VPB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/VPB/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>STB</td>
+                <td>Không thể tải BCTC STB: Failed fundamentals:STB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/STB/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>TCB</td>
+                <td>Không thể tải BCTC TCB: Failed fundamentals:TCB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/TCB/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>ACB</td>
+                <td>Không thể tải BCTC ACB: Failed fundamentals:ACB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/ACB/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>MBB</td>
+                <td>Không thể tải BCTC MBB: Failed fundamentals:MBB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/MBB/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>CTG</td>
+                <td>Không thể tải BCTC CTG: Failed fundamentals:CTG after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/CTG/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>BID</td>
+                <td>Không thể tải BCTC BID: Failed fundamentals:BID after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/BID/statistics-financial</td>
+            </tr>
+            
+            <tr data-date="2026-12-22" data-severity="WARNING" data-type="FUNDAMENTAL_FETCH_ERROR" data-important="1">
+                <td class="muted">2026-12-22</td>
+                <td><span class="pill pill-warn">FUNDAMENTAL_FETCH_ERROR</span></td>
+                <td>VCB</td>
+                <td>Không thể tải BCTC VCB: Failed fundamentals:VCB after 3 attempts: 400 Client Error: Bad Request for url: https://iq.vietcap.com.vn/api/iq-insight-service/v1/company/VCB/statistics-financial</td>
+            </tr>
+            <tr id="eventsEmptyRow" style="display:none;"><td colspan="4" class="empty">Không có sự kiện khớp bộ lọc hiện tại.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
     <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX -2.81%</footer>
   </div>
   <script>
     const labels = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"];
     const botData = [0.0, 0.0, 0.0, 0.0, 0.0];
     const vniData = [0.0, 0.06, -0.81, -2.94, -2.81];
+    const botDdData = [0.0, 0.0, 0.0, 0.0, 0.0];
+    const vniDdData = [0.0, 0.0, -0.86, -2.99, -2.87];
+    const latestDate = "2026-12-25";
     const ctx = document.getElementById('navChart').getContext('2d');
     new Chart(ctx, {
       type: 'line',
@@ -489,6 +955,89 @@
         }
       }
     });
+    const ddCtx = document.getElementById('ddChart').getContext('2d');
+    new Chart(ddCtx, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Bot Drawdown (%)', data: botDdData, borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.18)', borderWidth: 2, tension: 0.2, fill: true, pointRadius: labels.length > 30 ? 0 : 3 },
+          { label: 'VNINDEX Drawdown (%)', data: vniDdData, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.08)', borderWidth: 1.5, borderDash: [5, 4], tension: 0.2, fill: true, pointRadius: labels.length > 30 ? 0 : 2 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+          x: { ticks: { color: '#94a3b8' }, grid: { color: '#1f2937' } },
+          y: { suggestedMax: 0, ticks: { color: '#94a3b8', callback: v => v + '%' }, grid: { color: '#1f2937' } }
+        }
+      }
+    });
+
+    // Radar 25-stock filter controls
+    (function() {
+      const radarBtns = document.querySelectorAll('[data-radar-filter]');
+      const sectorSel = document.getElementById('radarSectorFilter');
+      const radarRows = Array.from(document.querySelectorAll('#radarTable tbody tr[data-sector]'));
+      const radarEmpty = document.getElementById('radarEmptyRow');
+      let activeFilter = 'all';
+      function applyRadarFilter() {
+        const sec = sectorSel ? sectorSel.value : 'ALL';
+        let visible = 0;
+        radarRows.forEach(tr => {
+          const matchSec = sec === 'ALL' || tr.dataset.sector === sec;
+          let matchMode = true;
+          if (activeFilter === 'qualified') matchMode = tr.dataset.qualified === '1';
+          else if (activeFilter === 'pit') matchMode = tr.dataset.pit === '1';
+          else if (activeFilter === 'near') matchMode = tr.dataset.near === '1';
+          const show = matchSec && matchMode;
+          tr.style.display = show ? '' : 'none';
+          if (show) visible += 1;
+        });
+        if (radarEmpty) radarEmpty.style.display = visible === 0 ? '' : 'none';
+      }
+      radarBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          radarBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.radarFilter;
+          applyRadarFilter();
+        });
+      });
+      if (sectorSel) sectorSel.addEventListener('change', applyRadarFilter);
+      applyRadarFilter();
+    })();
+
+    // System events filter controls (default: Quan trọng & Gần đây)
+    (function() {
+      const evBtns = document.querySelectorAll('[data-event-filter]');
+      const evRows = Array.from(document.querySelectorAll('#eventsTable tbody tr[data-date]'));
+      const evEmpty = document.getElementById('eventsEmptyRow');
+      let activeEv = 'important';
+      function applyEventsFilter() {
+        let visible = 0;
+        evRows.forEach(tr => {
+          let show = true;
+          if (activeEv === 'important') show = tr.dataset.important === '1';
+          else if (activeEv === 'today') show = tr.dataset.date === latestDate;
+          else if (activeEv === 'warn') show = tr.dataset.severity === 'WARNING' || tr.dataset.severity === 'CRITICAL';
+          tr.style.display = show ? '' : 'none';
+          if (show) visible += 1;
+        });
+        if (evEmpty) evEmpty.style.display = visible === 0 ? '' : 'none';
+      }
+      evBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          evBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeEv = btn.dataset.eventFilter;
+          applyEventsFilter();
+        });
+      });
+      applyEventsFilter();
+    })();
   </script>
 </body>
 </html>

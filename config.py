@@ -201,6 +201,14 @@ def get_telegram_chat_id() -> str:
     return os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
 
+DEFAULT_DASHBOARD_URL: str = "https://xatrachao.github.io/saigon-quant/"
+STALE_DATA_ALERT_DAYS: int = 5
+
+
+def get_dashboard_url() -> str:
+    return os.getenv("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip()
+
+
 def validate_strategy_params(params: dict[str, Any]) -> dict[str, float | int]:
     """Validate that all 4 v4.1 Final strategy parameters exist and lie strictly within PARAM_BOUNDS."""
     validated: dict[str, float | int] = {}

@@ -47,6 +47,7 @@ from src.market_regime import (
 from src.paper_broker import PaperBroker
 from src.post_mortem import analyze_closed_trade, compress_lessons
 from src.quant_engine import (
+    build_watchlist_radar,
     calculate_equal_weight_size,
     check_daily_protection_sell,
     check_quality_filter,
@@ -61,9 +62,11 @@ from src.quant_engine import (
     select_rotation_buy_candidates,
 )
 from src.reporter import (
+    compute_system_health,
     format_crash_alert,
     format_optimize_telegram,
     format_review_telegram,
+    format_telegram_summary,
     render_dashboard_html,
 )
 from src.self_optimizer import (
@@ -1277,3 +1280,193 @@ def test_ai_brake_model_404_and_search_429_rss_fallback_preserves_fail_safe() ->
     with patch("src.ai_brake.fetch_vn_stock_news_rss", return_value=[]):
         res_fail = brake_err.evaluate_buy_candidate("FPT", "Tech", {"price": 47_050}, dry_run=False)
     assert res_fail.status == "RED_FLAG" and res_fail.risk_score == 10
+
+
+def test_watchlist_radar_classification_and_ordering() -> None:
+    dates = _make_business_dates(220, "2025-11-03")
+    last_date = dates[-1]
+    price_data: dict[str, pd.DataFrame] = {}
+    fund_map: dict[str, dict[str, Any] | None] = {}
+
+    # Helper to build strong uptrend with configurable recent slope
+    def _uptrend(start: float, mid_mult: float, end_mult: float, vol: float = 2_000_000.0) -> pd.DataFrame:
+        closes = np.concatenate([
+            np.linspace(start, start * mid_mult, 199),
+            np.linspace(start * mid_mult, start * end_mult, 21),
+        ])
+        return _make_ohlcv(dates, list(closes), volumes=[vol] * len(dates))
+
+    # 5 qualified tickers with distinct Skip-1M momentum so rank 5 falls into TOP 8 BUFFER
+    specs = {
+        "FPT": _uptrend(40_000, 1.50, 1.55),  # highest Skip-1M
+        "VCB": _uptrend(40_000, 1.40, 1.44),
+        "MBB": _uptrend(40_000, 1.32, 1.36),
+        "HPG": _uptrend(40_000, 1.24, 1.27),
+        "MWG": _uptrend(40_000, 1.15, 1.18),  # rank 5 -> TOP 8 BUFFER
+    }
+    good_fund = {"roe": 0.20, "pe": 12.0, "roa": 0.018, "debt_to_equity": 0.6}
+    for t, df in specs.items():
+        price_data[t] = df
+        fund_map[t] = good_fund
+
+    # Below SMA200 (PIT pass)
+    down_closes = np.linspace(60_000, 42_000, len(dates))
+    price_data["SSI"] = _make_ohlcv(dates, list(down_closes), volumes=[2_000_000.0] * len(dates))
+    fund_map["SSI"] = good_fund
+
+    # Above SMA200 but negative Skip-1M momentum (PIT pass)
+    mom_neg = np.concatenate([
+        np.full(70, 50_000.0),
+        np.linspace(50_000, 35_000, 129),
+        np.linspace(35_000, 48_000, 21),
+    ])
+    price_data["REE"] = _make_ohlcv(dates, list(mom_neg), volumes=[2_000_000.0] * len(dates))
+    fund_map["REE"] = good_fund
+
+    # PIT fail (ROE < 10%)
+    price_data["HSG"] = _uptrend(40_000, 1.60, 1.62)
+    fund_map["HSG"] = {"roe": 0.04, "pe": 18.0, "debt_to_equity": 0.9}
+
+    wl = ["HSG", "REE", "SSI", "MWG", "HPG", "MBB", "VCB", "FPT"]
+    radar = build_watchlist_radar(
+        price_data=price_data,
+        fundamentals_map=fund_map,
+        params={"rank_buffer": 8, "skip_days": 21, "lookback_days": 126, "catastrophe_stop_pct": 0.20},
+        held_tickers={"VCB"},
+        as_of_date=last_date,
+        watchlist=wl,
+        use_fundamentals=True,
+    )
+
+    assert radar["qualified_count"] == 5
+    assert radar["pit_pass_count"] == 7
+    assert radar["total_count"] == 8
+    by_t = {r["ticker"]: r for r in radar["rows"]}
+    assert by_t["FPT"]["rank"] == 1 and by_t["FPT"]["status_label"] == "ĐẠT TOP 4"
+    assert by_t["VCB"]["rank"] == 2 and by_t["VCB"]["status_label"] == "ĐANG GIỮ (#2)"
+    assert by_t["MWG"]["rank"] == 5 and by_t["MWG"]["status_label"] == "TOP 8 BUFFER"
+    assert by_t["SSI"]["status_label"] == "GÃY SMA200"
+    assert by_t["REE"]["status_label"] == "MOM ÂM"
+    assert by_t["HSG"]["status_label"] == "LOẠI BCTC"
+    # Qualified tickers must appear first sorted by rank ASC
+    assert [r["ticker"] for r in radar["rows"][:5]] == ["FPT", "VCB", "MBB", "HPG", "MWG"]
+
+
+def test_dashboard_html_has_radar_drawdown_health_and_event_filters(tmp_path: Path) -> None:
+    db = Database(tmp_path / "dash_radar.db")
+    dates = _make_business_dates(5, "2026-12-21")
+    for idx, d in enumerate(dates):
+        db.upsert_nav_history(
+            {
+                "date": d,
+                "nav": 100_000_000.0 - idx * 500_000.0,
+                "cash": 100_000_000.0 - idx * 500_000.0,
+                "equity_value": 0.0,
+                "vnindex_close": 1600.0 - idx * 10.0,
+                "bot_return_pct": -0.5 * idx,
+                "vnindex_return_pct": -0.6 * idx,
+                "alpha_pct": 0.1 * idx,
+                "regime": "DOWNTREND",
+                "drawdown_pct": 0.5 * idx,
+                "open_positions": 0,
+                "cumulative_costs_vnd": 0.0,
+                "param_version": "v1",
+                "breadth_pct": 0.0,
+                "breadth_above_sma50": 0,
+                "breadth_total": 25,
+            }
+        )
+    db.log_event("DATA_SOURCE_FAILOVER", "Failover cũ", trade_date="2026-12-22", severity="WARNING", ticker="VCB")
+    db.log_event("AI_BUY_BLOCKED", "Chặn mua test", trade_date="2026-12-25", severity="WARNING", ticker="FPT")
+
+    ev = evaluate_readiness(db=db)
+    out_html = tmp_path / "index.html"
+    render_dashboard_html(db=db, evaluation=ev, output_path=out_html)
+    text = out_html.read_text(encoding="utf-8")
+
+    assert "Radar Động Lượng 25 Mã HOSE" in text
+    assert 'id="ddChart"' in text
+    assert "Dữ liệu Giá (OHLCV)" in text
+    assert "Dữ liệu BCTC (PIT 45d)" in text
+    assert "Xoay vòng tiếp:" in text
+    assert "Quan trọng &amp; Gần đây" in text
+    assert 'data-event-filter="all"' in text
+    assert 'data-important="0"' in text
+    assert 'data-important="1"' in text
+    db.close()
+
+
+def test_telegram_summary_includes_radar_gap_ceiling_and_dashboard_link() -> None:
+    ev = evaluate_readiness(
+        nav_rows=_build_nav_rows(5, [0.0], [-0.005], regime="DOWNTREND"),
+        closed_trades=[],
+        drawdown_warnings=0,
+        integrity_errors=0,
+    )
+    session_with_buy = {
+        "trade_date": "2027-01-04",
+        "regime": "UPTREND",
+        "vni_above_sma200": True,
+        "param_version": "v1",
+        "breadth_above_sma50": 15,
+        "breadth_total": 25,
+        "breadth_pct": 60.0,
+        "last_rebalance_date": "2027-01-04",
+        "nav": 100_000_000.0,
+        "bot_return_pct": 0.0,
+        "alpha_pct": 2.0,
+        "drawdown_pct": 0.0,
+        "filled_trades": [],
+        "new_sell_orders": [],
+        "new_buy_orders": [
+            {
+                "ticker": "FPT",
+                "quantity": 500,
+                "est_price": 50_000.0,
+                "mom_score": 0.25,
+                "ai_risk_score": 2,
+            }
+        ],
+        "radar_summary": {
+            "qualified_count": 4,
+            "total_count": 25,
+            "top_leaders": [
+                {"ticker": "FPT", "mom_score": 0.25, "dist_sma200_pct": 12.0, "qualified": True},
+                {"ticker": "MBB", "mom_score": 0.18, "dist_sma200_pct": 9.5, "qualified": True},
+            ],
+        },
+        "alerts": [],
+    }
+    msg_buy = format_telegram_summary(session_with_buy, ev)
+    assert "🎯 Radar: 4/25 đạt chuẩn | Top: FPT (+25.0%), MBB (+18.0%)" in msg_buy
+    assert "Max Gap +3.5%: 51,750" in msg_buy
+    assert "AI: SAFE 2/10" in msg_buy
+    assert "🔗 Dashboard: https://xatrachao.github.io/saigon-quant/" in msg_buy
+
+    session_cash = dict(session_with_buy)
+    session_cash["new_buy_orders"] = []
+    session_cash["radar_summary"] = {
+        "qualified_count": 0,
+        "total_count": 25,
+        "top_leaders": [
+            {"ticker": "STB", "mom_score": -0.02, "dist_sma200_pct": -1.5, "qualified": False},
+        ],
+    }
+    msg_cash = format_telegram_summary(session_cash, ev)
+    assert "🎯 Radar: 0/25 đạt chuẩn | Sát SMA200: STB (-1.5%, M:-2.0%)" in msg_cash
+
+
+def test_system_health_detects_stale_prices(tmp_path: Path) -> None:
+    db = Database(tmp_path / "health.db")
+    db.set_cache_meta("price_source:VNINDEX", "dnse")
+    db.set_cache_meta("last_fundamentals_sync_date", "2026-12-20")
+
+    fresh = compute_system_health(db, as_of_date="2026-12-25", reference_date=date(2026, 12, 27))
+    assert fresh["price_stale"] is False
+    assert fresh["price_lag_days"] == 2
+    assert fresh["primary_source"] == "DNSE"
+
+    stale = compute_system_health(db, as_of_date="2026-12-20", reference_date=date(2026, 12, 27))
+    assert stale["price_stale"] is True
+    assert stale["price_lag_days"] == 7
+    db.close()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 import logging
 import math
 from typing import Any
@@ -20,6 +21,7 @@ from src.market_regime import (
 )
 from src.post_mortem import analyze_closed_trade
 from src.quant_engine import (
+    build_watchlist_radar,
     calculate_equal_weight_size,
     check_daily_protection_sell,
     compute_indicators,
@@ -712,6 +714,7 @@ class PaperBroker:
                         "quantity": qty,
                         "stop_loss_pct": cat_stop,
                         "size_status": size_status,
+                        "ai_risk_score": assessment.risk_score,
                         "ai_summary": assessment.summary_vi,
                     }
                 )
@@ -720,6 +723,42 @@ class PaperBroker:
                 self.db.set_state("initial_deployed", "1")
                 if not self.db.get_state("last_rebalance_date", ""):
                     self.db.set_state("last_rebalance_date", trade_date)
+
+        # Data freshness check (live sync only — warn if market feed stalls >= STALE_DATA_ALERT_DAYS)
+        if sync_market and not dry_run:
+            try:
+                lag_days = (config.now_vn().date() - date.fromisoformat(trade_date[:10])).days
+                if lag_days >= config.STALE_DATA_ALERT_DAYS:
+                    stale_msg = (
+                        f"Dữ liệu thị trường trễ {lag_days} ngày "
+                        f"(phiên mới nhất: {trade_date})"
+                    )
+                    alerts.append(stale_msg)
+                    self.db.log_event(
+                        "STALE_MARKET_DATA",
+                        stale_msg,
+                        trade_date=trade_date,
+                        severity="WARNING",
+                    )
+            except ValueError:
+                pass
+
+        # Read-only Radar summary for Telegram daily report
+        held_after_set = {p["ticker"] for p in open_positions}
+        radar_full = build_watchlist_radar(
+            price_data=fetched_frames,
+            fundamentals_map=fundamentals_map,
+            params=active_params,
+            held_tickers=held_after_set,
+            as_of_date=trade_date,
+            watchlist=config.WATCHLIST,
+            use_fundamentals=use_fundamentals,
+        )
+        radar_summary = {
+            "qualified_count": radar_full["qualified_count"],
+            "total_count": radar_full["total_count"],
+            "top_leaders": radar_full["top_leaders"],
+        }
 
         # Step 6: Record nav_history and update system_state
         cum_costs = (
@@ -790,4 +829,5 @@ class PaperBroker:
             "corporate_actions": ca_events,
             "rollback": rollback_info,
             "alerts": alerts,
+            "radar_summary": radar_summary,
         }
