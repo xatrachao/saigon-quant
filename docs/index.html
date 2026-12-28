@@ -31,7 +31,7 @@
       font-size: 0.9rem; background: #172554; border: 1px solid #3b82f6; color: #bfdbfe;
     }
     .progress-wrap { background: #1f2937; border-radius: 999px; height: 10px; margin: 12px 0; overflow: hidden; }
-    .progress-bar { height: 100%; background: #3b82f6; width: 8.3%; transition: width 0.4s; }
+    .progress-bar { height: 100%; background: #3b82f6; width: 10.0%; transition: width 0.4s; }
     .gates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
     .gate-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -86,12 +86,12 @@
     <header>
       <div>
         <h1>VN Paper Trader v4.1 Final (Q1 Skip-1M Momentum)</h1>
-        <div class="meta">Cập nhật: 2026-12-25 · Xoay vòng gần nhất: Chưa xoay vòng · Tiền mặt: 100,000,000 VND · Cổ phiếu: 0 VND</div>
+        <div class="meta">Cập nhật: 2026-12-28 · Xoay vòng gần nhất: Chưa xoay vòng · Tiền mặt: 100,000,000 VND · Cổ phiếu: 0 VND</div>
       </div>
       <div class="meta">
         <span class="pill pill-warn">VNINDEX &lt; SMA200 (DOWNTREND)</span>
-        <span class="pill pill-warn">Market Breadth: 0/25 mã &gt; SMA50 (0.0%)</span>
-        <span class="pill pill-info">Xoay vòng tiếp: ~2027-01-01 (còn 7 ngày)</span>
+        <span class="pill pill-warn">Market Breadth: 1/25 mã &gt; SMA50 (4.0%)</span>
+        <span class="pill pill-info">Xoay vòng tiếp: ~2027-01-01 (còn 4 ngày)</span>
         
         <span class="pill pill-info">Params: v1</span>
       </div>
@@ -100,9 +100,9 @@
       <div class="score-header">
         <div>
           <h2 style="margin-bottom:4px;">Bảng Chấm Điểm Sẵn Sàng Tiền Thật (60 Phiên)</h2>
-          <div class="muted" style="font-size:0.86rem;">Cần thêm 55 phiên giao dịch để chấm điểm chính thức. Tạm thời đạt 2/6 chỉ số, 0 lệnh đóng.</div>
+          <div class="muted" style="font-size:0.86rem;">Cần thêm 54 phiên giao dịch để chấm điểm chính thức. Tạm thời đạt 2/6 chỉ số, 0 lệnh đóng.</div>
         </div>
-        <span class="score-badge">ĐANG THU THẬP DỮ LIỆU (5/60 phiên)</span>
+        <span class="score-badge">ĐANG THU THẬP DỮ LIỆU (6/60 phiên)</span>
       </div>
       <div class="progress-wrap"><div class="progress-bar"></div></div>
       <div class="gates-grid">
@@ -117,7 +117,7 @@
         <div class="gate-item gate-pass">
             <div>
                 <div class="gate-name">Drawdown kiểm soát</div>
-                <div class="gate-sub">Bot -0.00% / VNI -2.99% · Chuẩn: &lt; 15%</div>
+                <div class="gate-sub">Bot -0.00% / VNI -3.87% · Chuẩn: &lt; 15%</div>
             </div>
             <span class="pill pill-pass">PASS</span>
         </div>
@@ -144,9 +144,9 @@
           <tbody>
         <tr>
             <td>Alpha vs VNINDEX</td>
-            <td class="num">+2.81%</td>
+            <td class="num">+3.81%</td>
             <td class="muted">Đạt &gt;= +1.5% | XS &gt; +3.5%</td>
-            <td><span class="pill pill-pass">ĐẠT</span></td>
+            <td><span class="pill pill-excel">XUẤT SẮC</span></td>
         </tr>
         
         <tr>
@@ -190,7 +190,7 @@
     <section class="kpi-grid">
       <div class="kpi"><div class="kpi-label">Tổng NAV</div><div class="kpi-val">100,000,000</div></div>
       <div class="kpi"><div class="kpi-label">Lãi / Lỗ (%)</div><div class="kpi-val pos">+0.00%</div></div>
-      <div class="kpi"><div class="kpi-label">Alpha vs VNINDEX</div><div class="kpi-val pos">+2.81%</div></div>
+      <div class="kpi"><div class="kpi-label">Alpha vs VNINDEX</div><div class="kpi-val pos">+3.81%</div></div>
       <div class="kpi"><div class="kpi-label">Sharpe Ratio</div><div class="kpi-val">0.00</div></div>
       <div class="kpi"><div class="kpi-label">Sortino Ratio</div><div class="kpi-val">0.00</div></div>
       <div class="kpi"><div class="kpi-label">Calmar Ratio</div><div class="kpi-val">0.00</div></div>
@@ -202,7 +202,7 @@
     <section class="card">
       <div class="health-grid">
         <div class="health-tile">
-          <div><div class="health-title">Dữ liệu Giá (OHLCV)</div><div class="health-sub">Nguồn: VCI · Phiên 2026-12-25</div></div>
+          <div><div class="health-title">Dữ liệu Giá (OHLCV)</div><div class="health-sub">Nguồn: DNSE · Phiên 2026-12-28</div></div>
           <span class="pill pill-pass">TƯƠI</span>
         </div>
         <div class="health-tile">
@@ -214,7 +214,7 @@
           <span class="pill pill-info">Fail-Safe ON</span>
         </div>
         <div class="health-tile">
-          <div><div class="health-title">Sức khỏe Phiên 2026-12-25</div><div class="health-sub">Kiểm tra cảnh báo & lỗi dữ liệu</div></div>
+          <div><div class="health-title">Sức khỏe Phiên 2026-12-28</div><div class="health-sub">Kiểm tra cảnh báo & lỗi dữ liệu</div></div>
           <span class="pill pill-pass">0 cảnh báo</span>
         </div>
       </div>
@@ -247,302 +247,302 @@
         <table id="radarTable">
           <thead><tr><th class="num">Rank</th><th>Mã</th><th>Ngành</th><th class="num">Giá</th><th class="num">% vs SMA200</th><th class="num">Skip-1M</th><th class="num">GTGD 20p</th><th>BCTC (PIT 45d)</th><th>Trạng thái / Lý do</th></tr></thead>
           <tbody>
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Industrial_Logistics" data-mom="0.005312" data-dist="-6.66">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Industrial_Logistics" data-mom="0.026971" data-dist="-8.37">
                 <td class="num muted">—</td>
                 <td><strong>GMD</strong></td>
                 <td class="muted">Industrial_Logistics</td>
-                <td class="num">47,300</td>
-                <td class="num neg">-6.7%</td>
-                <td class="num pos">+0.5%</td>
-                <td class="num muted">75B</td>
+                <td class="num">46,400</td>
+                <td class="num neg">-8.4%</td>
+                <td class="num pos">+2.7%</td>
+                <td class="num muted">54B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 19.7% · P/E 11.4 · D/E 0.37</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (47,300) &lt;= SMA200 (50,676)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (46,400) &lt;= SMA200 (50,638)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.040421" data-dist="-7.96">
-                <td class="num muted">—</td>
-                <td><strong>TCB</strong></td>
-                <td class="muted">Banking</td>
-                <td class="num">19,450</td>
-                <td class="num neg">-8.0%</td>
-                <td class="num neg">-4.0%</td>
-                <td class="num muted">253B</td>
-                <td class="muted" style="font-size:0.78rem;">ROE 15.2% · P/E 7.5 · ROA 2.30%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,450) &lt;= SMA200 (21,133)</div></td>
-            </tr>
-            
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="0.01841" data-dist="-8.95">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.088578" data-dist="-12.15">
                 <td class="num muted">—</td>
                 <td><strong>ACB</strong></td>
                 <td class="muted">Banking</td>
-                <td class="num">19,250</td>
+                <td class="num">18,550</td>
+                <td class="num neg">-12.2%</td>
                 <td class="num neg">-8.9%</td>
-                <td class="num pos">+1.8%</td>
-                <td class="num muted">124B</td>
+                <td class="num muted">126B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 16.2% · P/E 7.1 · ROA 1.52%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,250) &lt;= SMA200 (21,142)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (18,550) &lt;= SMA200 (21,117)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.065495" data-dist="-9.83">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.072026" data-dist="-13.84">
                 <td class="num muted">—</td>
                 <td><strong>MWG</strong></td>
                 <td class="muted">Retail</td>
-                <td class="num">67,300</td>
-                <td class="num neg">-9.8%</td>
-                <td class="num neg">-6.5%</td>
-                <td class="num muted">171B</td>
+                <td class="num">64,000</td>
+                <td class="num neg">-13.8%</td>
+                <td class="num neg">-7.2%</td>
+                <td class="num muted">175B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 29.7% · P/E 9.2 · D/E 1.05</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (67,300) &lt;= SMA200 (74,641)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (64,000) &lt;= SMA200 (74,285)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Energy_Utilities" data-mom="-0.160059" data-dist="-10.2">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Energy_Utilities" data-mom="-0.146356" data-dist="-13.98">
                 <td class="num muted">—</td>
                 <td><strong>GAS</strong></td>
                 <td class="muted">Energy_Utilities</td>
-                <td class="num">69,600</td>
-                <td class="num neg">-10.2%</td>
-                <td class="num neg">-16.0%</td>
-                <td class="num muted">49B</td>
+                <td class="num">66,000</td>
+                <td class="num neg">-14.0%</td>
+                <td class="num neg">-14.6%</td>
+                <td class="num muted">45B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 21.3% · P/E 11.5 · D/E 0.41</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (69,600) &lt;= SMA200 (77,509)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (66,000) &lt;= SMA200 (76,724)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.121707" data-dist="-10.32">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.139189" data-dist="-14.21">
                 <td class="num muted">—</td>
                 <td><strong>CTG</strong></td>
                 <td class="muted">Banking</td>
-                <td class="num">28,750</td>
-                <td class="num neg">-10.3%</td>
-                <td class="num neg">-12.2%</td>
-                <td class="num muted">120B</td>
+                <td class="num">27,400</td>
+                <td class="num neg">-14.2%</td>
+                <td class="num neg">-13.9%</td>
+                <td class="num muted">131B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 21.9% · P/E 5.3 · ROA 1.47%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (28,750) &lt;= SMA200 (32,057)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (27,400) &lt;= SMA200 (31,940)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.043031" data-dist="-10.56">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.067442" data-dist="-15.37">
                 <td class="num muted">—</td>
                 <td><strong>VPB</strong></td>
                 <td class="muted">Banking</td>
-                <td class="num">19,000</td>
-                <td class="num neg">-10.6%</td>
-                <td class="num neg">-4.3%</td>
-                <td class="num muted">213B</td>
+                <td class="num">17,950</td>
+                <td class="num neg">-15.4%</td>
+                <td class="num neg">-6.7%</td>
+                <td class="num muted">218B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 16.5% · P/E 6.1 · ROA 2.17%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,000) &lt;= SMA200 (21,244)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,950) &lt;= SMA200 (21,211)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.052825" data-dist="-12.86">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.091363" data-dist="-16.23">
                 <td class="num muted">—</td>
                 <td><strong>MBB</strong></td>
                 <td class="muted">Banking</td>
-                <td class="num">17,350</td>
-                <td class="num neg">-12.9%</td>
-                <td class="num neg">-5.3%</td>
-                <td class="num muted">185B</td>
+                <td class="num">16,600</td>
+                <td class="num neg">-16.2%</td>
+                <td class="num neg">-9.1%</td>
+                <td class="num muted">188B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 21.2% · P/E 5.1 · ROA 1.92%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,350) &lt;= SMA200 (19,910)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (16,600) &lt;= SMA200 (19,815)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Steel" data-mom="-0.146308" data-dist="-13.33">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.076958" data-dist="-16.59">
+                <td class="num muted">—</td>
+                <td><strong>TCB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">17,600</td>
+                <td class="num neg">-16.6%</td>
+                <td class="num neg">-7.7%</td>
+                <td class="num muted">257B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 15.2% · P/E 7.5 · ROA 2.30%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,600) &lt;= SMA200 (21,102)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Steel" data-mom="-0.170833" data-dist="-19.79">
                 <td class="num muted">—</td>
                 <td><strong>HPG</strong></td>
                 <td class="muted">Steel</td>
-                <td class="num">19,350</td>
-                <td class="num neg">-13.3%</td>
-                <td class="num neg">-14.6%</td>
-                <td class="num muted">298B</td>
+                <td class="num">17,800</td>
+                <td class="num neg">-19.8%</td>
+                <td class="num neg">-17.1%</td>
+                <td class="num muted">310B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 19.7% · P/E 6.1 · D/E 0.90</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (19,350) &lt;= SMA200 (22,325)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,800) &lt;= SMA200 (22,191)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Securities" data-mom="-0.1122" data-dist="-13.71">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Securities" data-mom="-0.140127" data-dist="-21.5">
                 <td class="num muted">—</td>
                 <td><strong>SSI</strong></td>
                 <td class="muted">Securities</td>
-                <td class="num">17,900</td>
-                <td class="num neg">-13.7%</td>
-                <td class="num neg">-11.2%</td>
-                <td class="num muted">257B</td>
+                <td class="num">16,150</td>
+                <td class="num neg">-21.5%</td>
+                <td class="num neg">-14.0%</td>
+                <td class="num muted">262B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 11.8% · P/E 11.6 · D/E 1.38</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (17,900) &lt;= SMA200 (20,743)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (16,150) &lt;= SMA200 (20,574)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.244693" data-dist="-20.35">
-                <td class="num muted">—</td>
-                <td><strong>BID</strong></td>
-                <td class="muted">Banking</td>
-                <td class="num">24,100</td>
-                <td class="num neg">-20.4%</td>
-                <td class="num neg">-24.5%</td>
-                <td class="num muted">89B</td>
-                <td class="muted" style="font-size:0.78rem;">ROE 18.1% · P/E 6.3 · ROA 1.01%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (24,100) &lt;= SMA200 (30,258)</div></td>
-            </tr>
-            
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.193304" data-dist="-21.35">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.19987" data-dist="-25.11">
                 <td class="num muted">—</td>
                 <td><strong>VCB</strong></td>
                 <td class="muted">Banking</td>
-                <td class="num">45,300</td>
-                <td class="num neg">-21.4%</td>
-                <td class="num neg">-19.3%</td>
-                <td class="num muted">198B</td>
+                <td class="num">42,850</td>
+                <td class="num neg">-25.1%</td>
+                <td class="num neg">-20.0%</td>
+                <td class="num muted">216B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 17.4% · P/E 9.4 · ROA 1.61%</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (45,300) &lt;= SMA200 (57,598)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (42,850) &lt;= SMA200 (57,220)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Chemicals" data-mom="-0.203081" data-dist="-22.01">
-                <td class="num muted">—</td>
-                <td><strong>DCM</strong></td>
-                <td class="muted">Chemicals</td>
-                <td class="num">27,300</td>
-                <td class="num neg">-22.0%</td>
-                <td class="num neg">-20.3%</td>
-                <td class="num muted">32B</td>
-                <td class="muted" style="font-size:0.78rem;">ROE 23.8% · P/E 5.4 · D/E 0.67</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (27,300) &lt;= SMA200 (35,005)</div></td>
-            </tr>
-            
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Tech" data-mom="-0.321404" data-dist="-22.12">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Tech" data-mom="-0.299073" data-dist="-25.15">
                 <td class="num muted">—</td>
                 <td><strong>FPT</strong></td>
                 <td class="muted">Tech</td>
-                <td class="num">47,050</td>
-                <td class="num neg">-22.1%</td>
-                <td class="num neg">-32.1%</td>
-                <td class="num muted">549B</td>
+                <td class="num">44,800</td>
+                <td class="num neg">-25.1%</td>
+                <td class="num neg">-29.9%</td>
+                <td class="num muted">474B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 26.0% · P/E 8.6 · D/E 0.71</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (47,050) &lt;= SMA200 (60,416)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (44,800) &lt;= SMA200 (59,849)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.789313" data-dist="-70.15">
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Banking" data-mom="-0.244687" data-dist="-26.5">
+                <td class="num muted">—</td>
+                <td><strong>BID</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">22,100</td>
+                <td class="num neg">-26.5%</td>
+                <td class="num neg">-24.5%</td>
+                <td class="num muted">95B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 18.1% · P/E 6.3 · ROA 1.01%</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (22,100) &lt;= SMA200 (30,067)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Chemicals" data-mom="-0.190805" data-dist="-30.21">
+                <td class="num muted">—</td>
+                <td><strong>DCM</strong></td>
+                <td class="muted">Chemicals</td>
+                <td class="num">24,150</td>
+                <td class="num neg">-30.2%</td>
+                <td class="num neg">-19.1%</td>
+                <td class="num muted">34B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 23.8% · P/E 5.4 · D/E 0.67</td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (24,150) &lt;= SMA200 (34,602)</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="1" data-near="0" data-sector="Retail" data-mom="-0.816109" data-dist="-73.81">
                 <td class="num muted">—</td>
                 <td><strong>PNJ</strong></td>
                 <td class="muted">Retail</td>
-                <td class="num">13,300</td>
-                <td class="num neg">-70.2%</td>
-                <td class="num neg">-78.9%</td>
+                <td class="num">11,250</td>
+                <td class="num neg">-73.8%</td>
+                <td class="num neg">-81.6%</td>
                 <td class="num muted">121B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 12.4% · P/E 4.3 · D/E 0.52</td>
-                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (13,300) &lt;= SMA200 (44,552)</div></td>
+                <td><span class="pill pill-warn">GÃY SMA200</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Close (11,250) &lt;= SMA200 (42,956)</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Retail" data-mom="0.213201" data-dist="7.3">
+            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Retail" data-mom="0.177419" data-dist="4.46">
                 <td class="num muted">—</td>
                 <td><strong>FRT</strong></td>
                 <td class="muted">Retail</td>
-                <td class="num">146,800</td>
-                <td class="num pos">+7.3%</td>
-                <td class="num pos">+21.3%</td>
-                <td class="num muted">68B</td>
+                <td class="num">143,000</td>
+                <td class="num pos">+4.5%</td>
+                <td class="num pos">+17.7%</td>
+                <td class="num muted">66B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 29.1% · P/E 20.0 · D/E 3.68</td>
                 <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">Debt/Equity (3.68) &gt; 1.5</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Banking" data-mom="0.011429" data-dist="-1.92">
-                <td class="num muted">—</td>
-                <td><strong>STB</strong></td>
-                <td class="muted">Banking</td>
-                <td class="num">68,500</td>
-                <td class="num neg">-1.9%</td>
-                <td class="num pos">+1.1%</td>
-                <td class="num muted">155B</td>
-                <td class="muted" style="font-size:0.78rem;">ROE 2.5% · P/E 83.4 · ROA 0.16%</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (2.5%) &lt; 10%; ROA (0.16%) &lt; 1.0%</div></td>
-            </tr>
-            
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Securities" data-mom="-0.052364" data-dist="-6.77">
+            <tr data-qualified="0" data-pit="0" data-near="1" data-sector="Securities" data-mom="-0.060241" data-dist="-2.28">
                 <td class="num muted">—</td>
                 <td><strong>HCM</strong></td>
                 <td class="muted">Securities</td>
-                <td class="num">21,900</td>
-                <td class="num neg">-6.8%</td>
-                <td class="num neg">-5.2%</td>
-                <td class="num muted">47B</td>
+                <td class="num">22,600</td>
+                <td class="num neg">-2.3%</td>
+                <td class="num neg">-6.0%</td>
+                <td class="num muted">53B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 8.1% · P/E 21.6 · D/E 1.97</td>
                 <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (8.1%) &lt; 10%; Debt/Equity (1.97) &gt; 1.5</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Steel" data-mom="-0.191235" data-dist="-9.27">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Banking" data-mom="0.013235" data-dist="-5.41">
                 <td class="num muted">—</td>
-                <td><strong>HSG</strong></td>
-                <td class="muted">Steel</td>
-                <td class="num">10,050</td>
-                <td class="num neg">-9.3%</td>
-                <td class="num neg">-19.1%</td>
-                <td class="num muted">35B</td>
-                <td class="muted" style="font-size:0.78rem;">ROE 5.4% · P/E 13.1 · D/E 0.90</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (5.4%) &lt; 10%</div></td>
+                <td><strong>STB</strong></td>
+                <td class="muted">Banking</td>
+                <td class="num">66,100</td>
+                <td class="num neg">-5.4%</td>
+                <td class="num pos">+1.3%</td>
+                <td class="num muted">159B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 2.5% · P/E 83.4 · ROA 0.16%</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (2.5%) &lt; 10%; ROA (0.16%) &lt; 1.0%</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Industrial_Logistics" data-mom="-0.157895" data-dist="-10.24">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Industrial_Logistics" data-mom="-0.140984" data-dist="-9.91">
                 <td class="num muted">—</td>
                 <td><strong>KBC</strong></td>
                 <td class="muted">Industrial_Logistics</td>
                 <td class="num">25,800</td>
-                <td class="num neg">-10.2%</td>
-                <td class="num neg">-15.8%</td>
+                <td class="num neg">-9.9%</td>
+                <td class="num neg">-14.1%</td>
                 <td class="num muted">28B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 6.9% · P/E 13.8 · D/E 1.75</td>
                 <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (27.8 tỷ) &lt; 30 tỷ; ROE (6.9%) &lt; 10%; Debt/Equity (1.75) &gt; 1.5</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Energy_Utilities" data-mom="-0.10076" data-dist="-10.87">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Energy_Utilities" data-mom="-0.141366" data-dist="-12.18">
                 <td class="num muted">—</td>
                 <td><strong>REE</strong></td>
                 <td class="muted">Energy_Utilities</td>
-                <td class="num">43,850</td>
-                <td class="num neg">-10.9%</td>
-                <td class="num neg">-10.1%</td>
-                <td class="num muted">26B</td>
+                <td class="num">43,000</td>
+                <td class="num neg">-12.2%</td>
+                <td class="num neg">-14.1%</td>
+                <td class="num muted">19B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 12.8% · P/E 10.1 · D/E 0.68</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (25.7 tỷ) &lt; 30 tỷ</div></td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (19.5 tỷ) &lt; 30 tỷ</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Retail" data-mom="-0.028729" data-dist="-11.06">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Steel" data-mom="-0.196787" data-dist="-16.71">
+                <td class="num muted">—</td>
+                <td><strong>HSG</strong></td>
+                <td class="muted">Steel</td>
+                <td class="num">9,200</td>
+                <td class="num neg">-16.7%</td>
+                <td class="num neg">-19.7%</td>
+                <td class="num muted">35B</td>
+                <td class="muted" style="font-size:0.78rem;">ROE 5.4% · P/E 13.1 · D/E 0.90</td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (5.4%) &lt; 10%</div></td>
+            </tr>
+            
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Retail" data-mom="-0.067584" data-dist="-18.4">
                 <td class="num muted">—</td>
                 <td><strong>DGW</strong></td>
                 <td class="muted">Retail</td>
-                <td class="num">36,200</td>
-                <td class="num neg">-11.1%</td>
-                <td class="num neg">-2.9%</td>
+                <td class="num">33,100</td>
+                <td class="num neg">-18.4%</td>
+                <td class="num neg">-6.8%</td>
                 <td class="num muted">26B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 26.7% · P/E 8.5 · D/E 2.51</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (25.9 tỷ) &lt; 30 tỷ; Debt/Equity (2.51) &gt; 1.5</div></td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (26.3 tỷ) &lt; 30 tỷ; Debt/Equity (2.51) &gt; 1.5</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Chemicals" data-mom="-0.220181" data-dist="-13.64">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Chemicals" data-mom="-0.221588" data-dist="-18.51">
                 <td class="num muted">—</td>
                 <td><strong>DGC</strong></td>
                 <td class="muted">Chemicals</td>
-                <td class="num">33,150</td>
-                <td class="num neg">-13.6%</td>
-                <td class="num neg">-22.0%</td>
-                <td class="num muted">25B</td>
+                <td class="num">30,650</td>
+                <td class="num neg">-18.5%</td>
+                <td class="num neg">-22.2%</td>
+                <td class="num muted">23B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 12.5% · P/E 7.1 · D/E 0.23</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (24.5 tỷ) &lt; 30 tỷ</div></td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (22.9 tỷ) &lt; 30 tỷ</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Tech" data-mom="-0.297619" data-dist="-19.13">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Tech" data-mom="-0.245137" data-dist="-24.72">
                 <td class="num muted">—</td>
                 <td><strong>CTR</strong></td>
                 <td class="muted">Tech</td>
-                <td class="num">57,800</td>
-                <td class="num neg">-19.1%</td>
-                <td class="num neg">-29.8%</td>
+                <td class="num">53,500</td>
+                <td class="num neg">-24.7%</td>
+                <td class="num neg">-24.5%</td>
                 <td class="num muted">18B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 30.5% · P/E 11.3 · D/E 3.32</td>
-                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (18.4 tỷ) &lt; 30 tỷ; Debt/Equity (3.32) &gt; 1.5</div></td>
+                <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">GTGD 20p (18.0 tỷ) &lt; 30 tỷ; Debt/Equity (3.32) &gt; 1.5</div></td>
             </tr>
             
-            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Securities" data-mom="-0.244444" data-dist="-26.56">
+            <tr data-qualified="0" data-pit="0" data-near="0" data-sector="Securities" data-mom="-0.261663" data-dist="-33.05">
                 <td class="num muted">—</td>
                 <td><strong>VCI</strong></td>
                 <td class="muted">Securities</td>
-                <td class="num">16,450</td>
-                <td class="num neg">-26.6%</td>
-                <td class="num neg">-24.4%</td>
-                <td class="num muted">110B</td>
+                <td class="num">14,850</td>
+                <td class="num neg">-33.0%</td>
+                <td class="num neg">-26.2%</td>
+                <td class="num muted">122B</td>
                 <td class="muted" style="font-size:0.78rem;">ROE 8.1% · P/E 13.2 · D/E 1.38</td>
                 <td><span class="pill pill-fail">LOẠI BCTC</span><div class="muted" style="font-size:0.72rem;margin-top:2px;">ROE (8.1%) &lt; 10%</div></td>
             </tr>
@@ -557,15 +557,22 @@
         <h2>Nhật Ký Sự Kiện Hệ Thống</h2>
         <div class="toolbar" id="eventsToolbar" style="margin-bottom:0;">
           <button type="button" class="filter-btn active" data-event-filter="important">Quan trọng &amp; Gần đây</button>
-          <button type="button" class="filter-btn" data-event-filter="today">Hôm nay (0)</button>
+          <button type="button" class="filter-btn" data-event-filter="today">Hôm nay (1)</button>
           <button type="button" class="filter-btn" data-event-filter="warn">Cảnh báo / Lỗi (51)</button>
-          <button type="button" class="filter-btn" data-event-filter="all">Tất cả (51)</button>
+          <button type="button" class="filter-btn" data-event-filter="all">Tất cả (52)</button>
         </div>
       </div>
       <div class="table-wrap">
         <table id="eventsTable">
           <thead><tr><th>Ngày</th><th>Loại sự kiện</th><th>Mã</th><th>Nội dung</th></tr></thead>
           <tbody>
+            <tr data-date="2026-12-28" data-severity="INFO" data-type="CORPORATE_ACTION_CACHE_RELOAD" data-important="1">
+                <td class="muted">2026-12-28</td>
+                <td><span class="pill pill-info">CORPORATE_ACTION_CACHE_RELOAD</span></td>
+                <td>HCM</td>
+                <td>Tự tải lại toàn bộ lịch sử giá điều chỉnh cho HCM (không giữ vị thế).</td>
+            </tr>
+            
             <tr data-date="2026-12-22" data-severity="WARNING" data-type="DATA_SOURCE_FAILOVER" data-important="0">
                 <td class="muted">2026-12-22</td>
                 <td><span class="pill pill-warn">DATA_SOURCE_FAILOVER</span></td>
@@ -926,15 +933,15 @@
         </table>
       </div>
     </section>
-    <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX -2.81%</footer>
+    <footer>vn-paper-trader v4.1 Final · Q1 Skip-1M Monthly Momentum · 25 HOSE Leaders · PIT 45d · T+1 Open · Slippage 0.3% · Lô 100 · T+2.5 · VNINDEX -3.81%</footer>
   </div>
   <script>
-    const labels = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"];
-    const botData = [0.0, 0.0, 0.0, 0.0, 0.0];
-    const vniData = [0.0, 0.06, -0.81, -2.94, -2.81];
-    const botDdData = [0.0, 0.0, 0.0, 0.0, 0.0];
-    const vniDdData = [0.0, 0.0, -0.86, -2.99, -2.87];
-    const latestDate = "2026-12-25";
+    const labels = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28"];
+    const botData = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const vniData = [0.0, 0.06, -0.81, -2.94, -2.81, -3.81];
+    const botDdData = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    const vniDdData = [0.0, 0.0, -0.86, -2.99, -2.87, -3.87];
+    const latestDate = "2026-12-28";
     const ctx = document.getElementById('navChart').getContext('2d');
     new Chart(ctx, {
       type: 'line',
